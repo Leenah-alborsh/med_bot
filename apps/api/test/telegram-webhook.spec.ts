@@ -64,6 +64,27 @@ describe('TelegramWebhookService', () => {
     expect(updateCall.data.processedAt).toBeInstanceOf(Date);
   });
 
+  it('acknowledges an update whose handler failed, so Telegram does not redeliver it', async () => {
+    const { service, prisma, bot } = createService();
+    prisma.telegramWebhookUpdate.create.mockResolvedValue({});
+    bot.handleUpdate.mockRejectedValue(new Error('message to copy not found'));
+
+    await expect(service.handleUpdate({ update_id: 42 })).resolves.toBe(false);
+    expect(prisma.telegramWebhookUpdate.delete).not.toHaveBeenCalled();
+    expect(prisma.telegramWebhookUpdate.update).not.toHaveBeenCalled();
+  });
+
+  it('lets Telegram retry when saving a channel file fails before anything is sent', async () => {
+    const { service, prisma, bot, inbox } = createService();
+    prisma.telegramWebhookUpdate.create.mockResolvedValue({});
+    prisma.telegramWebhookUpdate.delete.mockResolvedValue({});
+    inbox.ingest.mockRejectedValue(new Error('database down'));
+
+    await expect(service.handleUpdate({ update_id: 42 })).rejects.toThrow('database down');
+    expect(prisma.telegramWebhookUpdate.delete).toHaveBeenCalledOnce();
+    expect(bot.handleUpdate).not.toHaveBeenCalled();
+  });
+
   it('acknowledges a duplicate update without processing it again', async () => {
     const { service, prisma, bot } = createService();
     prisma.telegramWebhookUpdate.create.mockRejectedValue(

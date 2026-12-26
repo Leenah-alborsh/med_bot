@@ -111,19 +111,30 @@ export class TelegramWebhookService implements OnModuleInit {
     }
 
     try {
+      // Nothing has been sent yet and the write is idempotent, so a retry is safe.
       await this.inbox.ingest(update, this.config.get('TELEGRAM_FILE_CHANNEL_ID', { infer: true }));
-      await this.bot.handleUpdate(update as Parameters<typeof this.bot.handleUpdate>[0]);
-      await this.prisma.telegramWebhookUpdate.update({
-        where: { updateId: BigInt(updateId) },
-        data: { processedAt: new Date() },
-      });
-      return false;
     } catch (error) {
       await this.prisma.telegramWebhookUpdate
         .delete({ where: { updateId: BigInt(updateId) } })
         .catch(() => undefined);
       throw error;
     }
+
+    try {
+      await this.bot.handleUpdate(update as Parameters<typeof this.bot.handleUpdate>[0]);
+    } catch (error) {
+      // Acknowledge anyway. Replies may already have gone out, and Telegram redelivers a
+      // failed update again and again, which floods the student with the same messages.
+      // The row keeps processedAt = null, so failed updates can be found later.
+      this.logger.error(
+        `Update ${updateId} failed: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+      return false;
+    }
+    await this.prisma.telegramWebhookUpdate
+      .update({ where: { updateId: BigInt(updateId) }, data: { processedAt: new Date() } })
+      .catch(() => this.logger.warn(`Update ${updateId} was handled but not marked as processed`));
+    return false;
   }
 
   private readUpdateId(update: unknown) {

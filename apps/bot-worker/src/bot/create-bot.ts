@@ -1,7 +1,7 @@
 import { createReadStream, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PrismaClient } from '@medical/database';
-import { Bot, InlineKeyboard, InputFile, type Context } from 'grammy';
+import { Bot, GrammyError, InlineKeyboard, InputFile, type Context } from 'grammy';
 import { recordBotUsage } from './usage.js';
 import {
   BACK_TEXT,
@@ -61,6 +61,20 @@ export function telegramFileDelivery(attachment: {
 export function parseCallbackData(data: string) {
   const match = /^report:([0-9a-f-]{1,36})$/.exec(data);
   return match ? { action: 'report' as const, id: match[1]! } : null;
+}
+
+const MAX_RETRY_AFTER_SECONDS = 30;
+
+/** Runs one Telegram call and, when rate limited, waits as told and tries once more. */
+async function sendWithRetry<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (error) {
+    const wait = error instanceof GrammyError ? error.parameters.retry_after : undefined;
+    if (!wait || wait > MAX_RETRY_AFTER_SECONDS) throw error;
+    await new Promise((done) => setTimeout(done, wait * 1000));
+    return send();
+  }
 }
 
 const promptFor = (level: NavigationLevel, hasOptions: boolean) => {
@@ -494,6 +508,7 @@ ${prompt}`
         (attachment) => attachment.storageProvider === 'TELEGRAM' || attachment.storedPath,
       );
       if (!files.length) await ctx.reply('لا توجد ملفات متاحة حالياً.');
+      let failed = 0;
       for (const [index, attachment] of files.entries()) {
         const delivery = telegramFileDelivery(attachment);
         let localSource: InputFile | null = null;
@@ -503,31 +518,53 @@ ${prompt}`
             ? new InputFile(createReadStream(path), attachment.originalFilename)
             : null;
         }
-        if (!delivery && !localSource) continue;
+        if (!delivery && !localSource) {
+          failed += 1;
+          continue;
+        }
         const caption =
           files.length > 1 ? `${item.titleAr} - ملف ${index + 1} من ${files.length}` : item.titleAr;
-        if (delivery?.kind === 'copy') {
-          await ctx.api.copyMessage(
-            ctx.chat.id,
-            delivery.storageChatId,
-            delivery.storageMessageId,
-            { caption, reply_markup: brokenReportKeyboard(item.id) },
-          );
-        } else {
-          const source = delivery?.kind === 'file-id' ? delivery.fileId : localSource!;
-          const message = await ctx.replyWithDocument(source, {
-            caption,
-            reply_markup: brokenReportKeyboard(item.id),
+        // One bad file must not abort the item: an error here would make Telegram
+        // redeliver the student's message and send every earlier file again.
+        try {
+          if (delivery?.kind === 'copy') {
+            await sendWithRetry(() =>
+              ctx.api.copyMessage(ctx.chat.id, delivery.storageChatId, delivery.storageMessageId, {
+                caption,
+                reply_markup: brokenReportKeyboard(item.id),
+              }),
+            );
+          } else {
+            const source = delivery?.kind === 'file-id' ? delivery.fileId : localSource!;
+            const message = await sendWithRetry(() =>
+              ctx.replyWithDocument(source, {
+                caption,
+                reply_markup: brokenReportKeyboard(item.id),
+              }),
+            );
+            if (!attachment.telegramFileId && message.document?.file_id)
+              await prisma.contentAttachment.update({
+                where: { id: attachment.id },
+                data: { telegramFileId: message.document.file_id },
+              });
+          }
+        } catch (error) {
+          console.error({
+            event: 'file-delivery-failed',
+            contentItemId: item.id,
+            attachmentId: attachment.id,
+            message: error instanceof Error ? error.message : 'Telegram send failed',
           });
-          if (!attachment.telegramFileId && message.document?.file_id)
-            await prisma.contentAttachment.update({
-              where: { id: attachment.id },
-              data: { telegramFileId: message.document.file_id },
-            });
+          // The student blocked the bot: nothing else can reach them.
+          if (error instanceof GrammyError && error.error_code === 403) return;
+          failed += 1;
+          continue;
         }
         delivered = true;
       }
       if (!delivered && files.length) await ctx.reply('تعذر إرسال الملفات حالياً.');
+      else if (failed)
+        await ctx.reply(`تعذر إرسال ${failed} من ${files.length} ملفات. يمكنك المحاولة لاحقاً.`);
     }
     if (!delivered) return;
     await prisma.contentAccessEvent.create({
