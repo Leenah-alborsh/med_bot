@@ -33,17 +33,17 @@ describe('contributions page API failures', () => {
     async (status) => {
       vi.mocked(serverApi).mockRejectedValue(new ServerApiError(status));
       const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
-      expect(html).toContain('تعذر تحميل التقرير');
+      expect(html).toContain('تعذّر عرض التقرير');
       expect(html).toContain(String(status));
-      expect(html).toContain('لم تُحمّل الإحصاءات');
+      expect(html).toContain('لا يعني ذلك عدم وجود مساهمات مسجّلة');
       expect(html).not.toContain('<table');
-      if (status === 404) expect(html).toContain('اكتمال نشر');
+      expect(html).not.toMatch(/Render|API/);
     },
   );
   it('handles a connection failure without inventing statistics', async () => {
     vi.mocked(serverApi).mockRejectedValue(new TypeError('fetch failed'));
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
-    expect(html).toContain('تعذر تحميل التقرير');
+    expect(html).toContain('تعذّر عرض التقرير');
     expect(html).not.toContain('<table');
   });
   it('does not swallow authentication redirect signals', async () => {

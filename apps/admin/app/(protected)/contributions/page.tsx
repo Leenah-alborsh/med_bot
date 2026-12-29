@@ -65,26 +65,24 @@ export default async function Page({
     if (!(error instanceof ServerApiError) && !(error instanceof TypeError)) throw error;
     const status = error instanceof ServerApiError ? error.status : null;
     const message =
-      status === 404
-        ? 'واجهة الموقع محدثة، لكن خدمة مساهمات المشرفين غير متوفرة في الـAPI. تحققي من اكتمال نشر خدمة الـAPI على Render.'
-        : status === 403
-          ? 'حسابك لا يملك صلاحية قراءة تقرير المساهمات. يلزم دور سوبر أدمن وصلاحية قراءة سجل العمليات.'
-          : status === 400
-            ? 'تعذر قراءة فلاتر التقرير. افتحي التقرير من جديد لاستخدام الشهر الحالي.'
-            : 'تعذر تحميل المساهمات من خدمة الـAPI. تحققي من حالة الخدمة وسجل الأخطاء على Render، ثم أعيدي المحاولة.';
+      status === 403
+        ? 'لا يملك هذا الحساب صلاحية الاطلاع على تقرير المساهمات.'
+        : status === 400
+          ? 'تعذّر عرض التقرير وفق الخيارات المحددة. يُرجى فتح التقرير بالشهر الحالي.'
+          : 'تقرير مساهمات المشرفين غير متاح حاليًا. يُرجى المحاولة مرة أخرى لاحقًا، وفي حال استمرار المشكلة يُرجى التواصل مع الدعم الفني.';
     return (
       <main className="page">
         <header className="page-heading">
           <h1>مساهمات المشرفين</h1>
         </header>
         <section role="alert">
-          <h2>تعذر تحميل التقرير</h2>
+          <h2>تعذّر عرض التقرير</h2>
           <p>{message}</p>
-          {status !== null && <p>حالة استجابة الخدمة: {status}</p>}
-          <p>لم تُحمّل الإحصاءات؛ لا تعني هذه الرسالة عدم وجود مساهمات.</p>
-          <Link href="/contributions">إعادة المحاولة بالشهر الحالي</Link>
+          {status !== null && <p>رمز الخطأ: {status}</p>}
+          <p>لا يعني ذلك عدم وجود مساهمات مسجّلة.</p>
+          <Link href="/contributions">إعادة المحاولة</Link>
           {' · '}
-          <Link href="/dashboard">العودة للرئيسية</Link>
+          <Link href="/dashboard">العودة إلى الرئيسية</Link>
         </section>
       </main>
     );
