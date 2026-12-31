@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 const statusLabels: Record<string, string> = {
   OPEN: 'مفتوح',
   REVIEWED: 'تمت مراجعته',
@@ -36,11 +37,12 @@ export function ReportsTable({
   canArchive: boolean;
   canReadContent: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   async function update(id: string, status: 'REVIEWED' | 'RESOLVED' | 'DISMISSED') {
-    const resolutionNote = prompt('ملاحظة المعالجة (اختيارية)');
+    const resolutionNote = prompt(t('ملاحظة المعالجة (اختيارية)'));
     if (resolutionNote === null) return;
     setError('');
     setBusy(id);
@@ -51,7 +53,7 @@ export function ReportsTable({
       });
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر تحديث البلاغ.');
+      setError(caught instanceof Error ? t(caught.message) : t('تعذر تحديث البلاغ.'));
     } finally {
       setBusy(null);
     }
@@ -59,7 +61,10 @@ export function ReportsTable({
   async function archive(report: Report) {
     if (!report.contentItem._count || !report.contentItem.state) return;
     const confirmed = confirm(
-      `أرشفة «${report.contentItem.titleAr}» من البوت؟\nسيختفي المحتوى كاملاً وكل مرفقاته (${report.contentItem._count.attachments}) عن الطلاب، مع الاحتفاظ بالملفات والبلاغ وإمكانية إعادة نشره من صفحة المحتوى.`,
+      t(
+        'أرشفة «{0}» من البوت؟\nسيختفي المحتوى كاملاً وكل مرفقاته ({1}) عن الطلاب، مع الاحتفاظ بالملفات والبلاغ وإمكانية إعادة نشره من صفحة المحتوى.',
+        [report.contentItem.titleAr, report.contentItem._count.attachments],
+      ),
     );
     if (!confirmed) return;
     setError('');
@@ -68,7 +73,7 @@ export function ReportsTable({
       await clientApi(`broken-file-reports/${report.id}/archive-content`, { method: 'POST' });
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذرت أرشفة المحتوى.');
+      setError(caught instanceof Error ? t(caught.message) : t('تعذرت أرشفة المحتوى.'));
     } finally {
       setBusy(null);
     }
@@ -80,11 +85,11 @@ export function ReportsTable({
         <table>
           <thead>
             <tr>
-              <th>المحتوى</th>
-              <th>الملف</th>
-              <th>الحالة</th>
-              <th>التاريخ</th>
-              <th>الإجراء</th>
+              <th>{t('المحتوى')}</th>
+              <th>{t('الملف')}</th>
+              <th>{t('الحالة')}</th>
+              <th>{t('التاريخ')}</th>
+              <th>{t('الإجراء')}</th>
             </tr>
           </thead>
           <tbody>
@@ -104,33 +109,33 @@ export function ReportsTable({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="table-subtitle"
-                      title="فتح الملف في تيليجرام؛ يتطلب عضوية قناة التخزين"
+                      title={t('فتح الملف في تيليجرام؛ يتطلب عضوية قناة التخزين')}
                     >
-                      <ExternalLink size={15} /> فتح الملف
+                      <ExternalLink size={15} /> {t('فتح الملف')}
                     </a>
                   )}
                   {r.attachment && !r.attachment.previewUrl && (
-                    <small className="table-subtitle">رابط فتح الملف غير متاح</small>
+                    <small className="table-subtitle">{t('رابط فتح الملف غير متاح')}</small>
                   )}
                   {r.attachment?.isCurrent === false && (
-                    <small className="table-subtitle">نسخة قديمة تم استبدالها</small>
+                    <small className="table-subtitle">{t('نسخة قديمة تم استبدالها')}</small>
                   )}
                 </td>
                 <td>
-                  <span className="badge">{statusLabels[r.status] ?? r.status}</span>
+                  <span className="badge">{t(statusLabels[r.status] ?? r.status)}</span>
                   {r.contentItem.state === 'ARCHIVED' && (
-                    <small className="table-subtitle">المحتوى مؤرشف من البوت</small>
+                    <small className="table-subtitle">{t('المحتوى مؤرشف من البوت')}</small>
                   )}
                   {r.resolutionNote && <small className="table-subtitle">{r.resolutionNote}</small>}
                 </td>
-                <td>{new Date(r.createdAt).toLocaleDateString('ar')}</td>
+                <td>{new Date(r.createdAt).toLocaleDateString(t.locale)}</td>
                 <td className="row-actions">
                   {canReadContent && (
                     <Link
                       className="icon-button"
                       href={`/content?${r.contentItem.section.course.id ? `courseId=${r.contentItem.section.course.id}&` : ''}search=${encodeURIComponent(r.contentItem.titleAr.slice(0, 100))}`}
-                      title="إدارة المحتوى أو استرجاعه"
-                      aria-label="إدارة المحتوى أو استرجاعه"
+                      title={t('إدارة المحتوى أو استرجاعه')}
+                      aria-label={t('إدارة المحتوى أو استرجاعه')}
                     >
                       <Pencil size={17} />
                     </Link>
@@ -139,28 +144,28 @@ export function ReportsTable({
                     <>
                       <button
                         className="icon-button"
-                        title="تمت المراجعة"
+                        title={t('تمت المراجعة')}
                         onClick={() => void update(r.id, 'REVIEWED')}
                         disabled={busy !== null}
-                        aria-label="تمت المراجعة بدون إخفاء المحتوى"
+                        aria-label={t('تمت المراجعة بدون إخفاء المحتوى')}
                       >
                         <Eye size={17} />
                       </button>
                       <button
                         className="icon-button success"
-                        title="تم الحل"
+                        title={t('تم الحل')}
                         onClick={() => void update(r.id, 'RESOLVED')}
                         disabled={busy !== null}
-                        aria-label="تم الحل"
+                        aria-label={t('تم الحل')}
                       >
                         <CheckCircle size={17} />
                       </button>
                       <button
                         className="icon-button danger"
-                        title="رفض"
+                        title={t('رفض')}
                         onClick={() => void update(r.id, 'DISMISSED')}
                         disabled={busy !== null}
-                        aria-label="رفض البلاغ"
+                        aria-label={t('رفض البلاغ')}
                       >
                         <XCircle size={17} />
                       </button>
@@ -171,10 +176,10 @@ export function ReportsTable({
                       className="icon-button danger"
                       title={
                         r.attachment && !r.attachment.isCurrent
-                          ? 'بلاغ على نسخة قديمة؛ راجع الملفات الحالية'
-                          : 'ملف تالف: أرشفة المحتوى من البوت'
+                          ? t('بلاغ على نسخة قديمة؛ راجع الملفات الحالية')
+                          : t('ملف تالف: أرشفة المحتوى من البوت')
                       }
-                      aria-label="أرشفة المحتوى من البوت مع إمكانية الاسترجاع"
+                      aria-label={t('أرشفة المحتوى من البوت مع إمكانية الاسترجاع')}
                       disabled={
                         busy !== null ||
                         !r.contentItem.state ||
@@ -194,7 +199,7 @@ export function ReportsTable({
             ))}
           </tbody>
         </table>
-        {!reports.length && <div className="empty-state">لا توجد بلاغات ملفات حالياً.</div>}
+        {!reports.length && <div className="empty-state">{t('لا توجد بلاغات ملفات حالياً.')}</div>}
       </div>
     </>
   );

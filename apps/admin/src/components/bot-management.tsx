@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Megaphone, Save, Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 type Data = {
   welcomeMessage: string;
@@ -34,6 +35,7 @@ export function BotManagement({
   canManageBot: boolean;
   canSendAnnouncements: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -46,10 +48,10 @@ export function BotManagement({
         method: 'POST',
         body: new FormData(form),
       });
-      setMessage('تم تغيير صورة البوت على Telegram بنجاح.');
+      setMessage(t('تم تغيير صورة البوت على Telegram بنجاح.'));
       form.reset();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر تغيير صورة البوت.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر تغيير صورة البوت.'));
     } finally {
       setBusy(false);
     }
@@ -60,11 +62,11 @@ export function BotManagement({
     const form = event.currentTarget;
     try {
       await clientApi('announcements/welcome', { method: 'POST', body: new FormData(form) });
-      setMessage('تم حفظ رسالة وصورة البدء. أرسل /start للبوت لمعاينتها.');
+      setMessage(t('تم حفظ رسالة وصورة البدء. أرسل /start للبوت لمعاينتها.'));
       form.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حفظ إعدادات البدء.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر حفظ إعدادات البدء.'));
     } finally {
       setBusy(false);
     }
@@ -74,8 +76,10 @@ export function BotManagement({
     const form = event.currentTarget;
     const data = new FormData(form);
     const yearIds = data.getAll('yearIds').map(String);
-    const target = yearIds.length ? `طلاب ${yearIds.length} سنة محددة` : 'جميع مستخدمي البوت';
-    if (!confirm(`سيتم إرسال الإعلان إلى ${target}. هل تريد المتابعة؟`)) return;
+    const target = yearIds.length
+      ? t('طلاب {0} سنة محددة', [yearIds.length])
+      : t('جميع مستخدمي البوت');
+    if (!confirm(t('سيتم إرسال الإعلان إلى {0}. هل تريد المتابعة؟', [target]))) return;
     setBusy(true);
     try {
       await clientApi('announcements', {
@@ -86,11 +90,11 @@ export function BotManagement({
           useWelcomePhoto: data.get('useWelcomePhoto') === 'on',
         }),
       });
-      setMessage('تمت إضافة الإعلان إلى طابور الإرسال.');
+      setMessage(t('تمت إضافة الإعلان إلى طابور الإرسال.'));
       form.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر جدولة الإعلان.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر جدولة الإعلان.'));
     } finally {
       setBusy(false);
     }
@@ -99,10 +103,10 @@ export function BotManagement({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">إدارة التواصل</p>
-          <h1>البوت والإعلانات</h1>
+          <p className="eyebrow">{t('إدارة التواصل')}</p>
+          <h1>{t('البوت والإعلانات')}</h1>
           <p className="muted">
-            تحكم بصورة البوت ورسالة البدء، وأرسل إعلانات عامة أو مخصصة حسب السنة.
+            {t('تحكم بصورة البوت ورسالة البدء، وأرسل إعلانات عامة أو مخصصة حسب السنة.')}
           </p>
         </div>
       </header>
@@ -116,16 +120,16 @@ export function BotManagement({
           <form className="editor-panel form" onSubmit={updateProfilePhoto}>
             <div className="section-title">
               <Camera size={18} />
-              <h2>صورة البوت</h2>
+              <h2>{t('صورة البوت')}</h2>
             </div>
             <label>
-              الصورة الجديدة
+              {t('الصورة الجديدة')}
               <input name="photo" type="file" accept=".jpg,.jpeg,image/jpeg" required />
             </label>
-            <p className="muted">اختر صورة JPG بحجم لا يتجاوز 10 ميجابايت.</p>
+            <p className="muted">{t('اختر صورة JPG بحجم لا يتجاوز 10 ميجابايت.')}</p>
             <button className="primary" type="submit" disabled={busy}>
               <Camera size={17} />
-              تغيير صورة البوت
+              {t('تغيير صورة البوت')}
             </button>
           </form>
         )}
@@ -133,10 +137,10 @@ export function BotManagement({
           <form className="editor-panel form" onSubmit={saveWelcome}>
             <div className="section-title">
               <ImagePlus size={18} />
-              <h2>رسالة البدء</h2>
+              <h2>{t('رسالة البدء')}</h2>
             </div>
             <label>
-              نص الترحيب
+              {t('نص الترحيب')}
               <textarea
                 name="message"
                 rows={6}
@@ -146,17 +150,18 @@ export function BotManagement({
               />
             </label>
             <label>
-              صورة الترحيب (اختياري)
+              {t('صورة الترحيب (اختياري)')}
               <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
             </label>
             {initial.hasWelcomePhoto && (
               <label className="checkbox-line">
-                <input name="removePhoto" type="checkbox" value="true" /> إزالة الصورة الحالية
+                <input name="removePhoto" type="checkbox" value="true" />{' '}
+                {t('إزالة الصورة الحالية')}
               </label>
             )}
             <button className="primary" disabled={busy}>
               <Save size={17} />
-              حفظ إعدادات البدء
+              {t('حفظ إعدادات البدء')}
             </button>
           </form>
         )}
@@ -164,15 +169,15 @@ export function BotManagement({
           <form className="editor-panel form" onSubmit={send}>
             <div className="section-title">
               <Megaphone size={18} />
-              <h2>إعلان جديد</h2>
+              <h2>{t('إعلان جديد')}</h2>
             </div>
             <label>
-              نص الإعلان
+              {t('نص الإعلان')}
               <textarea name="message" rows={7} maxLength={1024} required />
             </label>
             <fieldset>
-              <legend>الطلاب المستهدفون</legend>
-              <p className="muted">عدم تحديد سنة يعني الإرسال لجميع مستخدمي البوت.</p>
+              <legend>{t('الطلاب المستهدفون')}</legend>
+              <p className="muted">{t('عدم تحديد سنة يعني الإرسال لجميع مستخدمي البوت.')}</p>
               <div className="permission-grid">
                 {initial.years.map((year) => (
                   <label className="checkbox-line" key={year.id}>
@@ -184,12 +189,12 @@ export function BotManagement({
             </fieldset>
             {initial.hasWelcomePhoto && (
               <label className="checkbox-line">
-                <input name="useWelcomePhoto" type="checkbox" /> إرفاق صورة الترحيب
+                <input name="useWelcomePhoto" type="checkbox" /> {t('إرفاق صورة الترحيب')}
               </label>
             )}
             <button className="primary" disabled={busy}>
               <Send size={17} />
-              إرسال الإعلان
+              {t('إرسال الإعلان')}
             </button>
           </form>
         )}
@@ -198,22 +203,26 @@ export function BotManagement({
         <table>
           <thead>
             <tr>
-              <th>الإعلان</th>
-              <th>الاستهداف</th>
-              <th>الحالة</th>
-              <th>النتيجة</th>
+              <th>{t('الإعلان')}</th>
+              <th>{t('الاستهداف')}</th>
+              <th>{t('الحالة')}</th>
+              <th>{t('النتيجة')}</th>
             </tr>
           </thead>
           <tbody>
             {initial.recent.map((item) => (
               <tr key={item.id}>
                 <td>{item.message.slice(0, 100)}</td>
-                <td>{item.targetYearIds.length ? `${item.targetYearIds.length} سنة` : 'الجميع'}</td>
                 <td>
-                  <span className="badge">{statusLabel[item.status] ?? item.status}</span>
+                  {item.targetYearIds.length
+                    ? t('{0} سنة', [item.targetYearIds.length])
+                    : t('الجميع')}
                 </td>
                 <td>
-                  {item.sentCount} ناجح / {item.failedCount} فشل
+                  <span className="badge">{t(statusLabel[item.status] ?? item.status)}</span>
+                </td>
+                <td>
+                  {item.sentCount} {t('ناجح /')} {item.failedCount} {t('فشل')}
                 </td>
               </tr>
             ))}

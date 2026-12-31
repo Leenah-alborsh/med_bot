@@ -1,13 +1,16 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { LoginForm } from './login-form';
+import { LanguageToggle } from '../../src/components/language-provider';
 import { HubBrand } from '../../src/components/hub-brand';
+import { getT } from '../../src/lib/i18n-server';
 
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ setup?: string }>;
 }) {
+  const t = await getT();
   const cookieStore = await cookies();
   if (cookieStore.has('med_admin_session')) {
     const base =
@@ -24,9 +27,12 @@ export default async function LoginPage({
   return (
     <main className="login-page">
       <section className="login-panel" aria-labelledby="login-title">
-        <HubBrand />
-        <h1 id="login-title">تسجيل دخول الإدارة</h1>
-        <p className="muted">استخدم البريد الإلكتروني وكلمة المرور الخاصة بحسابك الإداري.</p>
+        <div className="login-heading">
+          <HubBrand />
+          <LanguageToggle />
+        </div>
+        <h1 id="login-title">{t('تسجيل دخول الإدارة')}</h1>
+        <p className="muted">{t('استخدم البريد الإلكتروني وكلمة المرور الخاصة بحسابك الإداري.')}</p>
         <LoginForm setupComplete={setup === 'success'} />
       </section>
     </main>

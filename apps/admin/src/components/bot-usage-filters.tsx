@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { usageQuery, type UsageFilters } from '../lib/bot-users';
 import styles from './bot-usage.module.css';
+import { useT } from './language-provider';
 
 export function BotUsageFilters({
   filters,
@@ -9,30 +12,31 @@ export function BotUsageFilters({
   filters: UsageFilters;
   search?: boolean;
 }) {
+  const t = useT();
   return (
     <form className={`${styles.filters} ${search ? styles.withSearch : ''}`} method="get">
       {search && (
         <label className={styles.searchField}>
-          بحث بالاسم أو المعرّف
+          {t('بحث بالاسم أو المعرّف')}
           <input
             name="search"
             defaultValue={filters.search}
             maxLength={100}
-            placeholder="الاسم، اسم المستخدم أو المعرّف"
+            placeholder={t('الاسم، اسم المستخدم أو المعرّف')}
           />
         </label>
       )}
       <label>
-        من تاريخ (UTC)
+        {t('من تاريخ (UTC)')}
         <input type="date" name="from" dir="ltr" defaultValue={filters.from} />
       </label>
       <label>
-        إلى تاريخ (UTC)
+        {t('إلى تاريخ (UTC)')}
         <input type="date" name="to" dir="ltr" defaultValue={filters.to} />
       </label>
       <div className={styles.filterActions}>
-        <button type="submit">تطبيق</button>
-        <Link href="?">مسح الفلاتر</Link>
+        <button type="submit">{t('تطبيق')}</button>
+        <Link href="?">{t('مسح الفلاتر')}</Link>
       </div>
     </form>
   );
@@ -49,19 +53,20 @@ export function UsagePagination({
   pageSize: number;
   filters: UsageFilters;
 }) {
+  const t = useT();
   return (
-    <nav className={styles.pagination} aria-label="صفحات النتائج">
+    <nav className={styles.pagination} aria-label={t('صفحات النتائج')}>
       <span>
-        {total} نتيجة · الصفحة {page} من {Math.max(1, Math.ceil(total / pageSize))}
+        {total} {t('نتيجة · الصفحة')} {page} {t('من')} {Math.max(1, Math.ceil(total / pageSize))}
       </span>
       {page > 1 && (
         <Link className={styles.activityLink} href={`?${usageQuery(filters, String(page - 1))}`}>
-          السابق
+          {t('السابق')}
         </Link>
       )}
       {page * pageSize < total && (
         <Link className={styles.activityLink} href={`?${usageQuery(filters, String(page + 1))}`}>
-          التالي
+          {t('التالي')}
         </Link>
       )}
     </nav>

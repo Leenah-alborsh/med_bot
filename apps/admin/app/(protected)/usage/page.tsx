@@ -1,11 +1,12 @@
 import { serverApi } from '../../../src/lib/server-api';
 import { DistributionChart } from '../../../src/components/distribution-chart';
+import { getT } from '../../../src/lib/i18n-server';
 const contentTypeLabels: Record<string, string> = { TEXT: 'نص', LINK: 'رابط', FILE: 'ملف' };
 type Usage = {
   mostUsedCourses: Array<{ courseId: string; nameAr: string; count: number }>;
   mostOpened: Array<{ id: string; titleAr: string; contentType: string; count: number }>;
 };
-const t = {
+const text = {
   eyebrow: 'تحليلات الاستخدام',
   title: 'المحتوى الأكثر استخداماً',
   courses: 'المواد الأكثر استخداماً',
@@ -13,18 +14,19 @@ const t = {
   empty: 'لا توجد بيانات استخدام بعد.',
 };
 export default async function Page() {
+  const t = await getT();
   const data = await serverApi<Usage>('content-usage');
   return (
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1>{t.title}</h1>
+          <p className="eyebrow">{t(text.eyebrow)}</p>
+          <h1>{t(text.title)}</h1>
         </div>
       </header>
       <DistributionChart
-        title={t.courses}
-        unit="زيارة"
+        title={t(text.courses)}
+        unit={t('زيارة')}
         allowDonut={false}
         items={data.mostUsedCourses.map((row) => ({
           id: row.courseId,
@@ -34,7 +36,7 @@ export default async function Page() {
       />
       <section className="two-column">
         <div>
-          <h2>{t.courses}</h2>
+          <h2>{t(text.courses)}</h2>
           <div className="table-wrap">
             <table>
               <tbody>
@@ -46,11 +48,11 @@ export default async function Page() {
                 ))}
               </tbody>
             </table>
-            {!data.mostUsedCourses.length && <div className="empty-state">{t.empty}</div>}
+            {!data.mostUsedCourses.length && <div className="empty-state">{t(text.empty)}</div>}
           </div>
         </div>
         <div>
-          <h2>{t.content}</h2>
+          <h2>{t(text.content)}</h2>
           <div className="table-wrap">
             <table>
               <tbody>
@@ -59,7 +61,7 @@ export default async function Page() {
                     <td>
                       {r.titleAr}
                       <span className="table-subtitle">
-                        {contentTypeLabels[r.contentType] ?? r.contentType}
+                        {t(contentTypeLabels[r.contentType] ?? r.contentType)}
                       </span>
                     </td>
                     <td>{r.count}</td>
@@ -67,7 +69,7 @@ export default async function Page() {
                 ))}
               </tbody>
             </table>
-            {!data.mostOpened.length && <div className="empty-state">{t.empty}</div>}
+            {!data.mostOpened.length && <div className="empty-state">{t(text.empty)}</div>}
           </div>
         </div>
       </section>

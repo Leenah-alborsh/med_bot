@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { AdminCreateForm } from '../../../src/components/admin-create-form';
 import { AdminDeleteButton } from '../../../src/components/admin-delete-button';
 import { getCurrentAdmin, hasPermission, serverApi } from '../../../src/lib/server-api';
+import { getT } from '../../../src/lib/i18n-server';
 
 const statusLabels: Record<string, string> = {
   ACTIVE: 'نشط',
@@ -28,6 +29,7 @@ export default async function AdminsPage({
 }: {
   searchParams: Promise<{ search?: string }>;
 }) {
+  const t = await getT();
   const admin = await getCurrentAdmin();
   if (!hasPermission(admin, 'admins.read')) redirect('/dashboard');
   const { search = '' } = await searchParams;
@@ -41,32 +43,32 @@ export default async function AdminsPage({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">إدارة الوصول</p>
-          <h1>المشرفون</h1>
-          <p className="muted">إضافة المشرفين، دعوتهم، وتحديد صلاحيات كل حساب.</p>
+          <p className="eyebrow">{t('إدارة الوصول')}</p>
+          <h1>{t('المشرفون')}</h1>
+          <p className="muted">{t('إضافة المشرفين، دعوتهم، وتحديد صلاحيات كل حساب.')}</p>
         </div>
       </header>
       <form className="search" method="get">
         <label className="sr-only" htmlFor="search">
-          بحث
+          {t('بحث')}
         </label>
         <input
           id="search"
           name="search"
           defaultValue={search}
-          placeholder="البحث بالاسم أو البريد"
+          placeholder={t('البحث بالاسم أو البريد')}
         />
-        <button type="submit">بحث</button>
+        <button type="submit">{t('بحث')}</button>
       </form>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>المشرف</th>
-              <th>حالة الدخول</th>
-              <th>الأدوار</th>
+              <th>{t('المشرف')}</th>
+              <th>{t('حالة الدخول')}</th>
+              <th>{t('الأدوار')}</th>
               <th>
-                <span className="sr-only">إدارة</span>
+                <span className="sr-only">{t('إدارة')}</span>
               </th>
             </tr>
           </thead>
@@ -88,14 +90,14 @@ export default async function AdminsPage({
                           : 'inactive'
                     }
                   >
-                    {statusLabels[item.status] ?? item.status}
+                    {t(statusLabels[item.status] ?? item.status)}
                   </span>
                 </td>
-                <td>{item.roles.map((role) => role.nameAr).join('، ') || 'بدون دور'}</td>
+                <td>{item.roles.map((role) => role.nameAr).join(t('، ')) || t('بدون دور')}</td>
                 <td>
                   <div className="row-actions">
                     <Link className="secondary-link" href={`/admins/${item.id}`}>
-                      إدارة الحساب
+                      {t('إدارة الحساب')}
                     </Link>
                     {isSuperAdmin &&
                       item.id !== admin.id &&
@@ -109,7 +111,9 @@ export default async function AdminsPage({
           </tbody>
         </table>
       </div>
-      <p className="muted">{result.total} حساب</p>
+      <p className="muted">
+        {result.total} {t('حساب')}
+      </p>
       {hasPermission(admin, 'admins.create') && <AdminCreateForm roles={roles} />}
     </main>
   );

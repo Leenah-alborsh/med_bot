@@ -4,8 +4,10 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound } from 'lucide-react';
 import { clientApi } from '../../src/lib/client-api';
+import { useT } from '../../src/components/language-provider';
 
 export function SetupPasswordForm({ token }: { token?: string }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -14,7 +16,7 @@ export function SetupPasswordForm({ token }: { token?: string }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     if (data.get('password') !== data.get('confirmation')) {
-      setError('كلمتا المرور غير متطابقتين.');
+      setError(t('كلمتا المرور غير متطابقتين.'));
       return;
     }
     setLoading(true);
@@ -27,7 +29,9 @@ export function SetupPasswordForm({ token }: { token?: string }) {
       router.replace('/login?setup=success');
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : 'تعذر إعداد الحساب. قد يكون الرابط منتهيًا.',
+        caught instanceof Error
+          ? t(caught.message)
+          : t('تعذر إعداد الحساب. قد يكون الرابط منتهيًا.'),
       );
     } finally {
       setLoading(false);
@@ -38,12 +42,12 @@ export function SetupPasswordForm({ token }: { token?: string }) {
     <form className="form" onSubmit={submit}>
       {!token && (
         <label>
-          رمز الدعوة
+          {t('رمز الدعوة')}
           <input name="token" type="password" autoComplete="off" required />
         </label>
       )}
       <label>
-        كلمة المرور الجديدة
+        {t('كلمة المرور الجديدة')}
         <input
           name="password"
           type="password"
@@ -53,7 +57,7 @@ export function SetupPasswordForm({ token }: { token?: string }) {
         />
       </label>
       <label>
-        تأكيد كلمة المرور
+        {t('تأكيد كلمة المرور')}
         <input
           name="confirmation"
           type="password"
@@ -62,7 +66,7 @@ export function SetupPasswordForm({ token }: { token?: string }) {
           required
         />
       </label>
-      <p className="muted">12 حرفًا على الأقل، وتتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.</p>
+      <p className="muted">{t('12 حرفًا على الأقل، وتتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.')}</p>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -70,7 +74,7 @@ export function SetupPasswordForm({ token }: { token?: string }) {
       )}
       <button className="primary" disabled={loading} type="submit">
         <KeyRound size={17} />
-        {loading ? 'جارٍ تفعيل الحساب...' : 'تعيين كلمة المرور وتفعيل الحساب'}
+        {loading ? t('جارٍ تفعيل الحساب...') : t('تعيين كلمة المرور وتفعيل الحساب')}
       </button>
     </form>
   );

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AdminDetailForm } from '../../../../src/components/admin-detail-form';
 import { getCurrentAdmin, hasPermission, serverApi } from '../../../../src/lib/server-api';
+import { getT } from '../../../../src/lib/i18n-server';
 
 interface AdminDetail {
   id: string;
@@ -21,6 +22,7 @@ interface ScopeOption {
 }
 
 export default async function AdminDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT();
   const current = await getCurrentAdmin();
   if (!hasPermission(current, 'admins.read')) redirect('/dashboard');
   const { id } = await params;
@@ -37,7 +39,7 @@ export default async function AdminDetailPage({ params }: { params: Promise<{ id
   ]);
   return (
     <main className="page">
-      <p className="eyebrow">إدارة المشرف</p>
+      <p className="eyebrow">{t('إدارة المشرف')}</p>
       <h1>{admin.displayNameAr}</h1>
       <AdminDetailForm
         admin={admin}

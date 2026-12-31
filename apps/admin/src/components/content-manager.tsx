@@ -21,6 +21,7 @@ import { useState, type FormEvent } from 'react';
 import { clientApi, clientUpload } from '../lib/client-api';
 import { uploadTooLargeMessage } from '../lib/upload-limits';
 import { newDraftUrl } from '../lib/content-navigation';
+import { useT } from './language-provider';
 
 type Item = {
   source: 'managed_content';
@@ -128,6 +129,7 @@ export function ContentManager({
   semesters: Option[];
   years: Option[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
@@ -239,7 +241,7 @@ export function ContentManager({
       const contentType = formContentType(data);
       const bodyText = formText(data, 'bodyText');
       if (contentType === 'TEXT' && !bodyText) {
-        setMessage('النص مطلوب عند اختيار محتوى نصي.');
+        setMessage(t('النص مطلوب عند اختيار محتوى نصي.'));
         return;
       }
       const item = await clientApi<{ id: string; sectionId: string; titleAr: string }>('content', {
@@ -276,19 +278,19 @@ export function ContentManager({
       setCreateContentType('TEXT');
       setMessage(
         files.length > 1
-          ? `تم حفظ المحتوى كمسودة ورفع ${files.length} ملفات إلى Telegram.`
+          ? t('تم حفظ المحتوى كمسودة ورفع {0} ملفات إلى Telegram.', [files.length])
           : files.length === 1
-            ? 'تم حفظ المحتوى كمسودة ورفع الملف إلى Telegram.'
-            : 'تم إنشاء المحتوى كمسودة.',
+            ? t('تم حفظ المحتوى كمسودة ورفع الملف إلى Telegram.')
+            : t('تم إنشاء المحتوى كمسودة.'),
       );
       router.push(newDraftUrl(item));
       router.refresh();
     } catch (error) {
-      const detail = error instanceof Error ? error.message : 'حدث خطأ غير متوقع.';
+      const detail = error instanceof Error ? t(error.message) : t('حدث خطأ غير متوقع.');
       setMessage(
         createdItem
-          ? `تم إنشاء المسودة، لكن تعذر إكمال رفع جميع الملفات: ${detail}`
-          : `تعذر إنشاء المحتوى: ${detail}`,
+          ? t('تم إنشاء المسودة، لكن تعذر إكمال رفع جميع الملفات: {0}', [detail])
+          : t('تعذر إنشاء المحتوى: {0}', [detail]),
       );
       if (createdItem) {
         router.push(newDraftUrl(createdItem));
@@ -311,7 +313,7 @@ export function ContentManager({
       const contentType = formContentType(data);
       const bodyText = formText(data, 'bodyText');
       if (contentType === 'TEXT' && !bodyText) {
-        setMessage('النص مطلوب عند اختيار محتوى نصي.');
+        setMessage(t('النص مطلوب عند اختيار محتوى نصي.'));
         return;
       }
       await clientApi(`content/${editing.id}`, {
@@ -335,25 +337,25 @@ export function ContentManager({
       setEditing(null);
       setEditingCourseId('');
       setEditingSectionId('');
-      setMessage('تم حفظ تعديلات المحتوى.');
+      setMessage(t('تم حفظ تعديلات المحتوى.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر تعديل المحتوى.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر تعديل المحتوى.'));
     }
   }
   async function remove(id: string) {
-    if (!confirm('سيُحذف المحتوى وملفاته نهائيًا. هل أنت متأكد؟')) return;
+    if (!confirm(t('سيُحذف المحتوى وملفاته نهائيًا. هل أنت متأكد؟'))) return;
     try {
       await clientApi(`content/${id}`, { method: 'DELETE' });
       setEditing(null);
-      setMessage('تم حذف المحتوى.');
+      setMessage(t('تم حذف المحتوى.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حذف المحتوى.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر حذف المحتوى.'));
     }
   }
   async function state(id: string, next: 'PUBLISHED' | 'ARCHIVED') {
-    if (next === 'ARCHIVED' && !confirm('هل تريد أرشفة هذا المحتوى؟')) return;
+    if (next === 'ARCHIVED' && !confirm(t('هل تريد أرشفة هذا المحتوى؟'))) return;
     try {
       await clientApi(`content/${id}/state`, {
         method: 'POST',
@@ -361,7 +363,7 @@ export function ContentManager({
       });
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر تحديث الحالة.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر تحديث الحالة.'));
     }
   }
   async function restore(id: string) {
@@ -370,10 +372,10 @@ export function ContentManager({
         method: 'POST',
         body: JSON.stringify({ state: 'DRAFT' }),
       });
-      setMessage('تمت استعادة المحتوى كمسودة.');
+      setMessage(t('تمت استعادة المحتوى كمسودة.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذرت استعادة المحتوى.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذرت استعادة المحتوى.'));
     }
   }
   async function addLink(id: string, event: FormEvent<HTMLFormElement>) {
@@ -394,15 +396,15 @@ export function ContentManager({
         }),
       });
       form.reset();
-      setMessage('تمت إضافة الرابط.');
+      setMessage(t('تمت إضافة الرابط.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذرت إضافة الرابط.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذرت إضافة الرابط.'));
     }
   }
   async function copyLinkCode(code: string) {
     await navigator.clipboard.writeText(code);
-    setMessage('Telegram link code copied.');
+    setMessage(t('تم نسخ رمز ربط تيليجرام.'));
   }
   async function upload(id: string, event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -414,13 +416,13 @@ export function ContentManager({
       await uploadFiles(id, files, id);
       setMessage(
         files.length > 1
-          ? `تم رفع ${files.length} ملفات وحفظها في Telegram.`
-          : 'تم رفع الملف وحفظه في Telegram.',
+          ? t('تم رفع {0} ملفات وحفظها في Telegram.', [files.length])
+          : t('تم رفع الملف وحفظه في Telegram.'),
       );
       form.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر رفع الملفات.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر رفع الملفات.'));
     } finally {
       setUploadProgress((current) => {
         const next = { ...current };
@@ -433,20 +435,21 @@ export function ContentManager({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">المكتبة التعليمية</p>
-          <h1>المحتوى والملفات</h1>
+          <p className="eyebrow">{t('المكتبة التعليمية')}</p>
+          <h1>{t('المحتوى والملفات')}</h1>
           <p className="muted">
-            روابط المرفقات تتيح عرض الملف أو تنزيله. الملفات التي يتعذر تنزيلها من تليجرام قد تفتح
-            منشورها الأصلي لمن لديه صلاحية القناة.
+            {t(
+              'روابط المرفقات تتيح عرض الملف أو تنزيله. الملفات التي يتعذر تنزيلها من تليجرام قد تفتح منشورها الأصلي لمن لديه صلاحية القناة.',
+            )}
           </p>
-          <p className="muted">أنشئ المحتوى، أرفق موارده، ثم انشره للطلاب.</p>
+          <p className="muted">{t('أنشئ المحتوى، أرفق موارده، ثم انشره للطلاب.')}</p>
         </div>
         {Object.values(filters).some(Boolean) && (
           <Link
             href="/content"
             className="icon-button"
-            title="مسح الفلاتر"
-            aria-label="مسح الفلاتر"
+            title={t('مسح الفلاتر')}
+            aria-label={t('مسح الفلاتر')}
           >
             <X size={18} />
           </Link>
@@ -454,7 +457,7 @@ export function ContentManager({
       </header>
       {!inboxAvailable && (
         <p className="notice" role="status">
-          ملفات Telegram الواردة غير متاحة حاليًا.
+          {t('ملفات Telegram الواردة غير متاحة حاليًا.')}
         </p>
       )}
       {message && (
@@ -462,9 +465,9 @@ export function ContentManager({
           {message}
         </p>
       )}
-      <section className="flow-filters content-filters" aria-label="فلاتر المحتوى">
+      <section className="flow-filters content-filters" aria-label={t('فلاتر المحتوى')}>
         <label>
-          السنة الدراسية
+          {t('السنة الدراسية')}
           <select
             value={filterYearId}
             onChange={(event) => {
@@ -477,7 +480,7 @@ export function ContentManager({
               });
             }}
           >
-            <option value="">كل السنوات</option>
+            <option value="">{t('كل السنوات')}</option>
             {years.map((year) => (
               <option key={year.id} value={year.id}>
                 {year.nameAr}
@@ -486,7 +489,7 @@ export function ContentManager({
           </select>
         </label>
         <label>
-          الفصل الدراسي
+          {t('الفصل الدراسي')}
           <select
             value={filterSemesterId}
             onChange={(event) => {
@@ -498,7 +501,7 @@ export function ContentManager({
               });
             }}
           >
-            <option value="">كل الفصول</option>
+            <option value="">{t('كل الفصول')}</option>
             {visibleSemesters.map((semester) => (
               <option key={semester.id} value={semester.id}>
                 {semester.nameAr}
@@ -507,14 +510,14 @@ export function ContentManager({
           </select>
         </label>
         <label>
-          المادة
+          {t('المادة')}
           <select
             value={filterCourseId}
             onChange={(event) =>
               changeFilters({ courseId: event.target.value, sectionId: '', contentCategoryId: '' })
             }
           >
-            <option value="">كل المواد</option>
+            <option value="">{t('كل المواد')}</option>
             {visibleCourses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.nameAr}
@@ -523,12 +526,12 @@ export function ContentManager({
           </select>
         </label>
         <label>
-          نوع المحتوى
+          {t('نوع المحتوى')}
           <select
             value={filterCategoryId}
             onChange={(event) => changeFilters({ contentCategoryId: event.target.value })}
           >
-            <option value="">كل الأنواع</option>
+            <option value="">{t('كل الأنواع')}</option>
             {visibleCategories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.nameAr}
@@ -537,16 +540,16 @@ export function ContentManager({
           </select>
         </label>
       </section>
-      <section className="flow-filters content-filters" aria-label="فلاتر إضافية">
+      <section className="flow-filters content-filters" aria-label={t('فلاتر إضافية')}>
         <label>
-          القسم
+          {t('القسم')}
           <select
             value={filters.sectionId ?? ''}
             onChange={(event) =>
               changeFilters({ sectionId: event.target.value, contentCategoryId: '' })
             }
           >
-            <option value="">كل الأقسام</option>
+            <option value="">{t('كل الأقسام')}</option>
             {sections
               .filter((section) => !filterCourseId || section.courseId === filterCourseId)
               .map((section) => (
@@ -557,29 +560,29 @@ export function ContentManager({
           </select>
         </label>
         <label>
-          صيغة المحتوى
+          {t('صيغة المحتوى')}
           <select
             value={filters.type ?? ''}
             onChange={(event) => changeFilters({ type: event.target.value })}
           >
-            <option value="">كل الصيغ</option>
+            <option value="">{t('كل الصيغ')}</option>
             {Object.entries(contentTypeLabels).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          الحالة
+          {t('الحالة')}
           <select
             value={filters.state ?? ''}
             onChange={(event) => changeFilters({ state: event.target.value })}
           >
-            <option value="">كل الحالات</option>
+            <option value="">{t('كل الحالات')}</option>
             {Object.entries(stateLabels).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
@@ -592,15 +595,15 @@ export function ContentManager({
               <div>
                 <div className="row-title">
                   <strong>{item.titleAr}</strong>
-                  <span className="badge">بحاجة إلى تصنيف</span>
+                  <span className="badge">{t('بحاجة إلى تصنيف')}</span>
                 </div>
                 <span className="muted">Telegram · {item.mimeType}</span>
               </div>
               <div className="row-actions action-cluster">
                 <Link
                   className="icon-button"
-                  title="تصنيف الملف"
-                  aria-label={`تصنيف ${item.fileName}`}
+                  title={t('تصنيف الملف')}
+                  aria-label={t('تصنيف {0}', [item.fileName])}
                   href={`/telegram-inbox?${new URLSearchParams({ search: item.fileName })}`}
                 >
                   <FilePlus2 size={17} />
@@ -616,19 +619,19 @@ export function ContentManager({
                   <div className="row-title">
                     <strong>{item.titleAr}</strong>
                     <span className="badge" data-state={item.state.toLowerCase()}>
-                      {stateLabels[item.state]}
+                      {t(stateLabels[item.state])}
                     </span>
                   </div>
                   <span className="muted">
                     {item.section.course.nameAr} / {item.section.nameAr} ·{' '}
-                    {item.contentCategory.nameAr} · {contentTypeLabels[item.contentType]}
+                    {item.contentCategory.nameAr} · {t(contentTypeLabels[item.contentType])}
                   </span>
                 </div>
                 <div className="row-actions action-cluster">
                   <button
                     className="icon-button"
-                    title="تعديل"
-                    aria-label="تعديل"
+                    title={t('تعديل')}
+                    aria-label={t('تعديل')}
                     onClick={() => {
                       setEditing(item);
                       setEditingCourseId(item.section.course.id);
@@ -640,7 +643,7 @@ export function ContentManager({
                   {item.state !== 'PUBLISHED' && (
                     <button
                       className="icon-button success"
-                      title="نشر"
+                      title={t('نشر')}
                       onClick={() => void state(item.id, 'PUBLISHED')}
                     >
                       <Send size={17} />
@@ -648,8 +651,8 @@ export function ContentManager({
                   )}
                   <button
                     className="icon-button archive"
-                    title="أرشفة"
-                    aria-label="أرشفة"
+                    title={t('أرشفة')}
+                    aria-label={t('أرشفة')}
                     onClick={() => void state(item.id, 'ARCHIVED')}
                     disabled={item.state === 'ARCHIVED'}
                   >
@@ -657,8 +660,8 @@ export function ContentManager({
                   </button>
                   <button
                     className="icon-button danger"
-                    title={item.state === 'ARCHIVED' ? 'حذف نهائي' : 'أرشف المحتوى أولًا'}
-                    aria-label="حذف نهائي"
+                    title={item.state === 'ARCHIVED' ? t('حذف نهائي') : t('أرشف المحتوى أولًا')}
+                    aria-label={t('حذف نهائي')}
                     onClick={() => void remove(item.id)}
                     disabled={item.state !== 'ARCHIVED'}
                   >
@@ -669,11 +672,11 @@ export function ContentManager({
                   <form className="inline-editor form" onSubmit={saveEdit}>
                     <div className="section-title">
                       <Pencil size={17} />
-                      <h2>تعديل المحتوى</h2>
+                      <h2>{t('تعديل المحتوى')}</h2>
                       <button
                         className="icon-button dismiss"
                         type="button"
-                        title="إلغاء"
+                        title={t('إلغاء')}
                         onClick={() => {
                           setEditing(null);
                           setEditingCourseId('');
@@ -685,7 +688,7 @@ export function ContentManager({
                     </div>
                     <div className="compact-form-grid">
                       <label>
-                        المادة
+                        {t('المادة')}
                         <select
                           value={editingCourseId}
                           onChange={(event) => {
@@ -705,14 +708,14 @@ export function ContentManager({
                         <input type="hidden" name="sectionId" value={effectiveEditingSectionId} />
                       ) : (
                         <label>
-                          القسم
+                          {t('القسم')}
                           <select
                             name="sectionId"
                             value={editingSectionId}
                             onChange={(event) => setEditingSectionId(event.target.value)}
                             required
                           >
-                            <option value="">اختر القسم</option>
+                            <option value="">{t('اختر القسم')}</option>
                             {editingCourseSections.map((section) => (
                               <option key={section.id} value={section.id}>
                                 {section.nameAr}
@@ -722,7 +725,7 @@ export function ContentManager({
                         </label>
                       )}
                       <label>
-                        نوع المحتوى
+                        {t('نوع المحتوى')}
                         <select
                           name="contentCategoryId"
                           defaultValue={editing.contentCategoryId}
@@ -736,23 +739,23 @@ export function ContentManager({
                         </select>
                       </label>{' '}
                       <label>
-                        العنوان بالعربية
+                        {t('العنوان بالعربية')}
                         <input name="titleAr" defaultValue={editing.titleAr} required />
                       </label>
                       <label>
-                        العنوان بالإنجليزية
+                        {t('العنوان بالإنجليزية')}
                         <input name="titleEn" defaultValue={editing.titleEn ?? ''} dir="ltr" />
                       </label>
                       <label>
-                        صيغة المحتوى
+                        {t('صيغة المحتوى')}
                         <select name="contentType" defaultValue={editing.contentType}>
-                          <option value="TEXT">نص</option>
-                          <option value="LINK">رابط</option>
-                          <option value="FILE">ملف</option>
+                          <option value="TEXT">{t('نص')}</option>
+                          <option value="LINK">{t('رابط')}</option>
+                          <option value="FILE">{t('ملف')}</option>
                         </select>
                       </label>
                       <label>
-                        ترتيب العرض
+                        {t('ترتيب العرض')}
                         <input
                           name="displayOrder"
                           type="number"
@@ -763,12 +766,12 @@ export function ContentManager({
                       </label>
                     </div>
                     <label>
-                      النص أو الوصف
+                      {t('النص أو الوصف')}
                       <textarea name="bodyText" rows={4} defaultValue={editing.bodyText ?? ''} />
                     </label>
                     <div className="form-actions">
                       <button className="primary" type="submit">
-                        <Save size={17} /> حفظ التعديلات
+                        <Save size={17} /> {t('حفظ التعديلات')}
                       </button>
                       <button
                         type="button"
@@ -778,7 +781,7 @@ export function ContentManager({
                           setEditingSectionId('');
                         }}
                       >
-                        إلغاء
+                        {t('إلغاء')}
                       </button>
                     </div>
                   </form>
@@ -796,7 +799,7 @@ export function ContentManager({
                   <form className="inline-upload" onSubmit={(event) => void upload(item.id, event)}>
                     <label>
                       <Paperclip size={16} />
-                      <span>إرفاق ملف</span>
+                      <span>{t('إرفاق ملف')}</span>
                       <input
                         name="file"
                         type="file"
@@ -807,10 +810,10 @@ export function ContentManager({
                     </label>
                     <button type="submit" disabled={uploadProgress[item.id] !== undefined}>
                       {uploadProgress[item.id] === undefined
-                        ? 'رفع'
+                        ? t('رفع')
                         : uploadProgress[item.id] === 100
-                          ? 'جارٍ الحفظ في تليجرام'
-                          : `رفع ${uploadProgress[item.id]}%`}
+                          ? t('جارٍ الحفظ في تليجرام')
+                          : t('رفع {0}%', [uploadProgress[item.id] ?? 0])}
                     </button>
                   </form>
                 )}
@@ -821,7 +824,7 @@ export function ContentManager({
                   >
                     <label>
                       <Link2 size={16} />
-                      <span>إضافة رابط آخر</span>
+                      <span>{t('إضافة رابط آخر')}</span>
                       <input
                         name="externalUrl"
                         type="url"
@@ -830,11 +833,11 @@ export function ContentManager({
                         required
                       />
                     </label>
-                    <button type="submit">إضافة</button>
+                    <button type="submit">{t('إضافة')}</button>
                   </form>
                 )}
                 {!!item.attachments.length && (
-                  <ul aria-label="الملفات المرفقة">
+                  <ul aria-label={t('الملفات المرفقة')}>
                     {item.attachments.map((file) => (
                       <li key={file.id}>
                         <a
@@ -842,7 +845,7 @@ export function ContentManager({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          فتح الملف: {file.originalFilename}
+                          {t('فتح الملف:')} {file.originalFilename}
                         </a>
                       </li>
                     ))}
@@ -851,12 +854,12 @@ export function ContentManager({
               </article>
             ))}
           {!inboxItems.length && !filteredItems.some((item) => item.state !== 'ARCHIVED') && (
-            <div className="empty-state">لا يوجد محتوى نشط. ابدأ من النموذج المجاور.</div>
+            <div className="empty-state">{t('لا يوجد محتوى نشط. ابدأ من النموذج المجاور.')}</div>
           )}
           {filteredItems.some((item) => item.state === 'ARCHIVED') && (
             <details className="archive-drawer">
               <summary>
-                <Archive size={17} /> المحتوى المؤرشف{' '}
+                <Archive size={17} /> {t('المحتوى المؤرشف')}{' '}
                 <span>{filteredItems.filter((item) => item.state === 'ARCHIVED').length}</span>
               </summary>
               <div className="archive-list">
@@ -873,14 +876,14 @@ export function ContentManager({
                       <div className="row-actions">
                         <button
                           className="icon-button success"
-                          title="استعادة كمسودة"
+                          title={t('استعادة كمسودة')}
                           onClick={() => void restore(item.id)}
                         >
                           <ArchiveRestore size={17} />
                         </button>
                         <button
                           className="icon-button danger"
-                          title="حذف نهائي"
+                          title={t('حذف نهائي')}
                           onClick={() => void remove(item.id)}
                         >
                           <Trash2 size={17} />
@@ -891,15 +894,15 @@ export function ContentManager({
               </div>
             </details>
           )}
-          <nav className="pagination" aria-label="صفحات المحتوى">
+          <nav className="pagination" aria-label={t('صفحات المحتوى')}>
             <button
               type="button"
               className="icon-button"
-              title="الصفحة السابقة"
+              title={t('الصفحة السابقة')}
               disabled={page <= 1}
               onClick={() => router.push(contentUrl(page - 1))}
             >
-              <ChevronRight size={17} />
+              <ChevronRight className="directional-icon" size={17} />
             </button>
             <span>
               {page} / {Math.max(1, Math.ceil(total / pageSize))} · {total}
@@ -907,21 +910,21 @@ export function ContentManager({
             <button
               type="button"
               className="icon-button"
-              title="الصفحة التالية"
+              title={t('الصفحة التالية')}
               disabled={page * pageSize >= total}
               onClick={() => router.push(contentUrl(page + 1))}
             >
-              <ChevronLeft size={17} />
+              <ChevronLeft className="directional-icon" size={17} />
             </button>
           </nav>
         </div>
         <form className="editor-panel form" onSubmit={create}>
           <div className="section-title">
             <Plus size={18} />
-            <h2>محتوى جديد</h2>
+            <h2>{t('محتوى جديد')}</h2>
           </div>
           <label>
-            المادة
+            {t('المادة')}
             <select
               value={createCourseId}
               onChange={(event) => {
@@ -930,7 +933,7 @@ export function ContentManager({
               }}
               required
             >
-              <option value="">اختر المادة</option>
+              <option value="">{t('اختر المادة')}</option>
               {availableCreateCourses.map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.nameAr}
@@ -942,7 +945,7 @@ export function ContentManager({
             <input type="hidden" name="sectionId" value={effectiveCreateSectionId} />
           ) : (
             <label>
-              القسم
+              {t('القسم')}
               <select
                 name="sectionId"
                 value={createSectionId}
@@ -950,7 +953,9 @@ export function ContentManager({
                 required
                 disabled={!createCourseId}
               >
-                <option value="">{createCourseId ? 'اختر القسم' : 'اختر المادة أولًا'}</option>
+                <option value="">
+                  {createCourseId ? t('اختر القسم') : t('اختر المادة أولًا')}
+                </option>
                 {createCourseSections.map((section) => (
                   <option key={section.id} value={section.id}>
                     {section.nameAr}
@@ -960,7 +965,7 @@ export function ContentManager({
             </label>
           )}
           <label>
-            نوع المحتوى
+            {t('نوع المحتوى')}
             <select
               name="contentCategoryId"
               required={createCourse?.hasSections !== false}
@@ -968,10 +973,10 @@ export function ContentManager({
             >
               <option value="">
                 {createCourse?.hasSections === false
-                  ? 'غير مصنف'
+                  ? t('غير مصنف')
                   : effectiveCreateSectionId
-                    ? 'اختر نوع المحتوى'
-                    : 'اختر المادة أولًا'}
+                    ? t('اختر نوع المحتوى')
+                    : t('اختر المادة أولًا')}
               </option>
               {createCategories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -981,30 +986,30 @@ export function ContentManager({
             </select>
           </label>{' '}
           <label>
-            العنوان بالعربية
+            {t('العنوان بالعربية')}
             <input name="titleAr" required />
           </label>
           <label>
-            العنوان بالإنجليزية
+            {t('العنوان بالإنجليزية')}
             <input name="titleEn" dir="ltr" />
           </label>
           <label>
-            صيغة المحتوى
+            {t('صيغة المحتوى')}
             <select
               name="contentType"
               value={createContentType}
               onChange={(event) => setCreateContentType(event.target.value as ContentType)}
               required
             >
-              <option value="TEXT">نص</option>
-              <option value="LINK">رابط</option>
-              <option value="FILE">ملف</option>
+              <option value="TEXT">{t('نص')}</option>
+              <option value="LINK">{t('رابط')}</option>
+              <option value="FILE">{t('ملف')}</option>
             </select>
           </label>
           {createContentType === 'FILE' && (
             <label>
               <span className="field-label-with-icon">
-                <Paperclip size={16} /> الملفات (اختياري)
+                <Paperclip size={16} /> {t('الملفات (اختياري)')}
               </span>
               <input
                 name="files"
@@ -1013,32 +1018,33 @@ export function ContentManager({
                 multiple
               />
               <small className="muted">
-                يمكن اختيار ملف واحد أو عدة ملفات لنفس المحتوى. الحد الأعلى للرفع المباشر{' '}
-                {maxUploadBytes / 1_000_000}MB لكل ملف.
+                {t('يمكن اختيار ملف واحد أو عدة ملفات لنفس المحتوى. الحد الأعلى للرفع المباشر')}{' '}
+                {maxUploadBytes / 1_000_000}
+                {t('MB لكل ملف.')}
               </small>
             </label>
           )}
           <label>
-            النص أو الوصف
+            {t('النص أو الوصف')}
             <textarea name="bodyText" rows={5} />
           </label>
           <label>
-            رابط HTTPS (اختياري)
+            {t('رابط HTTPS (اختياري)')}
             <input name="externalUrl" type="url" dir="ltr" placeholder="https://" />
           </label>
           <label>
-            ترتيب العرض
+            {t('ترتيب العرض')}
             <input name="displayOrder" type="number" min="0" required />
           </label>
           <button className="primary" type="submit" disabled={creating}>
             <Plus size={17} />
             {creating
               ? uploadProgress.create === undefined
-                ? 'جارٍ إنشاء المحتوى...'
+                ? t('جارٍ إنشاء المحتوى...')
                 : uploadProgress.create === 100
-                  ? 'جارٍ الحفظ في تليجرام'
-                  : `رفع الملفات ${uploadProgress.create}%`
-              : 'حفظ كمسودة'}
+                  ? t('جارٍ الحفظ في تليجرام')
+                  : t('رفع الملفات {0}%', [uploadProgress.create])
+              : t('حفظ كمسودة')}
           </button>
         </form>
       </section>

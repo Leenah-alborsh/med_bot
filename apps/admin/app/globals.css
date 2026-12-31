@@ -616,7 +616,7 @@ tbody tr:hover {
 .notice,
 .form-message {
   padding: 11px 13px;
-  border-right: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   background: #e8f7f6;
   color: #075e66;
 }
@@ -1053,7 +1053,7 @@ code {
   margin-top: 18px;
   padding: 16px;
   border: 1px solid #8fc9b0;
-  border-right: 4px solid var(--success);
+  border-inline-start: 4px solid var(--success);
   border-radius: 7px;
   background: #f0faf5;
 }
@@ -1100,7 +1100,7 @@ code {
 .permission-note {
   margin-top: 24px;
   padding: 14px 16px;
-  border-right: 3px solid #d5b45c;
+  border-inline-start: 3px solid #d5b45c;
   background: #fff8df;
   color: #6a5315;
 }
@@ -1221,7 +1221,7 @@ code {
 .action-history-controls {
   position: fixed;
   top: 16px;
-  left: 20px;
+  inset-inline-end: 20px;
   z-index: 40;
   display: flex;
   gap: 8px;
@@ -1234,7 +1234,7 @@ code {
 @media (max-width: 760px) {
   .action-history-controls {
     top: 72px;
-    left: 12px;
+    inset-inline-end: 12px;
   }
 }
 .inbox-heading {
@@ -1375,9 +1375,6 @@ code {
   .inbox-classifier {
     max-height: none;
   }
-}
-.login-panel > .brand {
-  margin-bottom: 28px;
 }
 .login-panel h1 {
   font-size: 25px;
@@ -1992,4 +1989,46 @@ tbody tr {
   *::after {
     transition: none !important;
   }
+}
+
+/* Icons are drawn for the Arabic layout and mirrored in English. */
+[dir='ltr'] .directional-icon {
+  transform: scaleX(-1);
+}
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 11px;
+  flex-shrink: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.workspace-topbar .language-toggle {
+  margin-inline-start: auto;
+}
+.workspace-topbar .language-toggle + .action-history-controls {
+  margin-inline-start: 0;
+}
+.login-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+@media (max-width: 720px) {
+  .workspace-topbar .language-toggle {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .workspace-topbar .language-toggle svg {
+    display: none;
+  }
+}
+[dir='ltr'] .dashboard-shell .sidebar nav a[aria-current='page'],
+[dir='ltr'] .navigation-drawer nav a[aria-current='page'] {
+  box-shadow: inset 3px 0 0 #147d72;
 }

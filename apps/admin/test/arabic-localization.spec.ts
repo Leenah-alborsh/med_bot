@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { SITE_NAME } from '../src/lib/i18n';
 
 const adminRoot = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const sourceFiles = (directory: string): string[] =>
@@ -23,7 +24,6 @@ describe('Arabic admin localization', () => {
 
   it('stores key interface labels as real Arabic text', () => {
     const layout = readFileSync(join(adminRoot, 'app', '(protected)', 'layout.tsx'), 'utf8');
-    const brand = readFileSync(join(adminRoot, 'src', 'components', 'hub-brand.tsx'), 'utf8');
     const catalog = readFileSync(
       join(adminRoot, 'src', 'components', 'catalog-manager.tsx'),
       'utf8',
@@ -33,7 +33,7 @@ describe('Arabic admin localization', () => {
       'utf8',
     );
 
-    expect(brand).toContain('Medical Students Hub');
+    expect(SITE_NAME).toBe("Ma'een");
     expect(layout).toContain('المشرفون');
     expect(catalog).toContain('الاسم بالإنجليزية');
     expect(content).toContain('حفظ كمسودة');

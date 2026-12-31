@@ -14,6 +14,7 @@ import {
   type UploadTarget,
   type UploadFilters,
 } from '../lib/upload-target-filters';
+import { useT } from './language-provider';
 
 export type { UploadTarget } from '../lib/upload-target-filters';
 
@@ -46,6 +47,7 @@ export function AdminFileUploader({
   maxUploadBytes: number;
   uploadBaseUrl?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [progress, setProgress] = useState<Record<string, number>>({});
@@ -84,7 +86,7 @@ export function AdminFileUploader({
 
     const oversized = files.find((file) => file.size > maxUploadBytes);
     if (oversized) {
-      setMessage(uploadTooLargeMessage(maxUploadBytes));
+      setMessage(t(uploadTooLargeMessage(maxUploadBytes)));
       return;
     }
 
@@ -111,11 +113,11 @@ export function AdminFileUploader({
           uploadBaseUrl,
         );
       }
-      setMessage(`تم رفع ${files.length} ملف إلى قناة Telegram بنجاح.`);
+      setMessage(t('تم رفع {0} ملف إلى قناة Telegram بنجاح.', [files.length]));
       form.reset();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر رفع الملف.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر رفع الملف.'));
     } finally {
       setProgress((current) => {
         const next = { ...current };
@@ -129,13 +131,16 @@ export function AdminFileUploader({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">إدارة الملفات</p>
-          <h1>رفع الملفات</h1>
+          <p className="eyebrow">{t('إدارة الملفات')}</p>
+          <h1>{t('رفع الملفات')}</h1>
           <p className="muted">
-            يمكن فتح المرفقات من هنا حتى بعد نشرها. إذا تعذر تنزيل ملف من تليجرام، قد يُفتح منشوره
-            الأصلي، ويتطلب ذلك صلاحية الوصول لقناة التخزين.
+            {t(
+              'يمكن فتح المرفقات من هنا حتى بعد نشرها. إذا تعذر تنزيل ملف من تليجرام، قد يُفتح منشوره الأصلي، ويتطلب ذلك صلاحية الوصول لقناة التخزين.',
+            )}
           </p>
-          <p className="muted">الحد الأعلى للملف الواحد {maxUploadBytes / 1_000_000}MB.</p>
+          <p className="muted">
+            {t('الحد الأعلى للملف الواحد')} {maxUploadBytes / 1_000_000}MB.
+          </p>
         </div>
       </header>
 
@@ -149,26 +154,26 @@ export function AdminFileUploader({
         method="get"
         action="/uploads"
         className="upload-filter-panel"
-        aria-label="بحث وفلترة الملفات"
+        aria-label={t('بحث وفلترة الملفات')}
       >
         <div className="upload-search-row">
           <label className="upload-search">
             <Search size={19} aria-hidden="true" />
-            <span className="sr-only">البحث عن المحتوى أو القسم</span>
+            <span className="sr-only">{t('البحث عن المحتوى أو القسم')}</span>
             <input
               type="search"
               name="search"
               maxLength={100}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="ابحث باسم المحتوى أو المادة أو القسم…"
+              placeholder={t('ابحث باسم المحتوى أو المادة أو القسم…')}
             />
           </label>
           <button
             type="button"
             className="icon-button"
-            title="مسح البحث والفلاتر"
-            aria-label="مسح البحث والفلاتر"
+            title={t('مسح البحث والفلاتر')}
+            aria-label={t('مسح البحث والفلاتر')}
             disabled={!hasFilters}
             onClick={() => {
               setQuery('');
@@ -182,16 +187,16 @@ export function AdminFileUploader({
         <div className="flow-filters upload-filters">
           {uploadFilterKeys.map((key) => (
             <label key={key}>
-              {filterLabels[key]}
+              {t(filterLabels[key])}
               <select
-                aria-label={filterLabels[key]}
+                aria-label={t(filterLabels[key])}
                 name={queryKeys[key]}
                 value={filters[key]}
                 onChange={(event) =>
                   setFilters((current) => changeUploadFilter(current, key, event.target.value))
                 }
               >
-                <option value="">الكل</option>
+                <option value="">{t('الكل')}</option>
                 {(options[key] ?? []).map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -202,13 +207,13 @@ export function AdminFileUploader({
           ))}
         </div>
         <p className="muted upload-result-count" role="status">
-          عرض {items.length} من {total} — الصفحة {page}
+          {t('عرض')} {items.length} {t('من')} {total} {t('— الصفحة')} {page}
         </p>
-        <button type="submit">تطبيق البحث والفلاتر</button>
+        <button type="submit">{t('تطبيق البحث والفلاتر')}</button>
       </form>
-      <nav className="row-actions" aria-label="صفحات رفع الملفات">
-        {page > 1 && <Link href={pageUrl(page - 1)}>السابق</Link>}
-        {page * pageSize < total && <Link href={pageUrl(page + 1)}>التالي</Link>}
+      <nav className="row-actions" aria-label={t('صفحات رفع الملفات')}>
+        {page > 1 && <Link href={pageUrl(page - 1)}>{t('السابق')}</Link>}
+        {page * pageSize < total && <Link href={pageUrl(page + 1)}>{t('التالي')}</Link>}
       </nav>
       {items.length ? (
         <section className="content-list">
@@ -231,7 +236,7 @@ export function AdminFileUploader({
                   </p>
                 </div>
                 {!!item.attachments?.length && (
-                  <ul aria-label="الملفات المرفوعة">
+                  <ul aria-label={t('الملفات المرفوعة')}>
                     {item.attachments.map((file) => (
                       <li key={file.id}>
                         <a
@@ -239,7 +244,7 @@ export function AdminFileUploader({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          فتح الملف: {file.originalFilename}
+                          {t('فتح الملف:')} {file.originalFilename}
                         </a>
                       </li>
                     ))}
@@ -248,7 +253,7 @@ export function AdminFileUploader({
                 <form className="inline-upload" onSubmit={(event) => void upload(item.id, event)}>
                   <label>
                     <FileUp size={16} />
-                    <span className="sr-only">اختيار الملفات</span>
+                    <span className="sr-only">{t('اختيار الملفات')}</span>
                     <input
                       name="file"
                       type="file"
@@ -264,10 +269,10 @@ export function AdminFileUploader({
                   >
                     <UploadCloud size={17} />
                     {currentProgress === undefined
-                      ? 'رفع'
+                      ? t('رفع')
                       : currentProgress === 100
-                        ? 'جارٍ الحفظ في تليجرام'
-                        : `رفع ${currentProgress}%`}
+                        ? t('جارٍ الحفظ في تليجرام')
+                        : t('رفع {0}%', [currentProgress])}
                   </button>
                 </form>
               </article>
@@ -275,7 +280,7 @@ export function AdminFileUploader({
           })}
         </section>
       ) : (
-        <p className="empty-state">لا توجد عناصر ملفات متاحة ضمن نطاقك الحالي.</p>
+        <p className="empty-state">{t('لا توجد عناصر ملفات متاحة ضمن نطاقك الحالي.')}</p>
       )}
     </main>
   );

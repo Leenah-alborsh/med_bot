@@ -4,8 +4,10 @@ import { useState, type FormEvent } from 'react';
 import { LogIn } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clientApi } from '../../src/lib/client-api';
+import { useT } from '../../src/components/language-provider';
 
 export function LoginForm({ setupComplete = false }: { setupComplete?: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +25,7 @@ export function LoginForm({ setupComplete = false }: { setupComplete?: boolean }
       router.replace('/dashboard');
       router.refresh();
     } catch {
-      setError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      setError(t('البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
     } finally {
       setLoading(false);
     }
@@ -32,15 +34,15 @@ export function LoginForm({ setupComplete = false }: { setupComplete?: boolean }
   return (
     <>
       {setupComplete && (
-        <p className="notice">تم تفعيل الحساب. سجّل الدخول بالبريد وكلمة المرور الجديدة.</p>
+        <p className="notice">{t('تم تفعيل الحساب. سجّل الدخول بالبريد وكلمة المرور الجديدة.')}</p>
       )}
       <form className="form" onSubmit={submit}>
         <label>
-          البريد الإلكتروني
+          {t('البريد الإلكتروني')}
           <input name="email" type="email" autoComplete="username" required />
         </label>
         <label>
-          كلمة المرور
+          {t('كلمة المرور')}
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
         {error && (
@@ -50,7 +52,7 @@ export function LoginForm({ setupComplete = false }: { setupComplete?: boolean }
         )}
         <button className="primary" disabled={loading} type="submit">
           <LogIn size={17} />
-          {loading ? 'جارٍ التحقق...' : 'تسجيل الدخول'}
+          {loading ? t('جارٍ التحقق...') : t('تسجيل الدخول')}
         </button>
       </form>
     </>

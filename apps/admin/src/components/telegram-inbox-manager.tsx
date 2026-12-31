@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { clientApi } from '../lib/client-api';
 import { inboxCategories, inboxTargets, type InboxTarget } from '../lib/inbox-classification';
+import { useT } from './language-provider';
 
 type InboxFile = {
   id: string;
@@ -24,12 +25,6 @@ type Option = {
   sectionId?: string;
   hasSections?: boolean;
 };
-
-const receivedAtFormatter = new Intl.DateTimeFormat('ar-PS', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Hebron',
-});
 
 type Props = {
   items: InboxFile[];
@@ -75,6 +70,7 @@ export function TelegramInboxManager({
   canPublish,
   classificationReady,
 }: Props) {
+  const t = useT();
   const router = useRouter();
   const [selectedId, setSelectedId] = useState('');
   const [yearId, setYearId] = useState('');
@@ -140,21 +136,21 @@ export function TelegramInboxManager({
   }
 
   async function deleteFile(item: InboxFile) {
-    if (saving || !confirm(`حذف «${item.fileName}» من الملفات الواردة؟`)) return;
+    if (saving || !confirm(t('حذف «{0}» من الملفات الواردة؟', [item.fileName]))) return;
 
     setSaving(true);
     setMessage('');
     try {
       await clientApi(`telegram-inbox/${item.id}`, { method: 'DELETE' });
       if (selectedId === item.id) setSelectedId('');
-      setMessage('تم حذف الملف من قائمة الوارد.');
+      setMessage(t('تم حذف الملف من قائمة الوارد.'));
       if (page > 1 && total - 1 <= (page - 1) * pageSize) {
         router.replace(`?page=${page - 1}&search=${encodeURIComponent(search)}`);
       } else {
         router.refresh();
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذّر حذف الملف.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذّر حذف الملف.'));
     } finally {
       setSaving(false);
     }
@@ -198,14 +194,14 @@ export function TelegramInboxManager({
       setSelectedId('');
       setMessage(
         mode === 'attach'
-          ? 'تم إرفاق الملف بالمحتوى المحدد.'
+          ? t('تم إرفاق الملف بالمحتوى المحدد.')
           : publish
-            ? 'تم تصنيف الملف ونشره.'
-            : 'تم تصنيف الملف وحفظه كمسودة.',
+            ? t('تم تصنيف الملف ونشره.')
+            : t('تم تصنيف الملف وحفظه كمسودة.'),
       );
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر تصنيف الملف.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر تصنيف الملف.'));
     } finally {
       setSaving(false);
     }
@@ -215,16 +211,18 @@ export function TelegramInboxManager({
     <main className="page">
       <header className="page-heading inbox-heading">
         <div>
-          <p className="eyebrow">Telegram Channel Inbox</p>
-          <h1>الملفات الواردة</h1>
-          <p className="muted">ملفات قناة التخزين التي لم تُربط بالمحتوى بعد.</p>
+          <p className="eyebrow">{t('وارد قناة تيليجرام')}</p>
+          <h1>{t('الملفات الواردة')}</h1>
+          <p className="muted">{t('ملفات قناة التخزين التي لم تُربط بالمحتوى بعد.')}</p>
         </div>
-        <span className="metric-inline">{total} غير مصنف</span>
+        <span className="metric-inline">
+          {total} {t('غير مصنف')}
+        </span>
       </header>
 
       {!classificationReady && (
         <p className="notice" role="status">
-          تصنيف الملفات غير متاح مؤقتاً لحين اكتمال تحديث الخادم. الملفات الواردة محفوظة.
+          {t('تصنيف الملفات غير متاح مؤقتاً لحين اكتمال تحديث الخادم. الملفات الواردة محفوظة.')}
         </p>
       )}
 
@@ -236,8 +234,8 @@ export function TelegramInboxManager({
 
       <form className="inbox-search" method="get">
         <Search size={18} />
-        <input name="search" defaultValue={search} placeholder="ابحث بالاسم أو النوع" />
-        <button type="submit">بحث</button>
+        <input name="search" defaultValue={search} placeholder={t('ابحث بالاسم أو النوع')} />
+        <button type="submit">{t('بحث')}</button>
       </form>
 
       <section className="inbox-workspace">
@@ -245,11 +243,11 @@ export function TelegramInboxManager({
           <table>
             <thead>
               <tr>
-                <th>الملف</th>
-                <th>النوع</th>
-                <th>الحجم</th>
-                <th>تاريخ الوصول</th>
-                <th aria-label="إجراء" />
+                <th>{t('الملف')}</th>
+                <th>{t('النوع')}</th>
+                <th>{t('الحجم')}</th>
+                <th>{t('تاريخ الوصول')}</th>
+                <th aria-label={t('إجراء')} />
               </tr>
             </thead>
             <tbody>
@@ -263,24 +261,30 @@ export function TelegramInboxManager({
                         className="danger"
                         type="button"
                         disabled={saving}
-                        aria-label={`حذف ${item.fileName} من الملفات الواردة`}
+                        aria-label={t('حذف {0} من الملفات الواردة', [item.fileName])}
                         onClick={() => void deleteFile(item)}
                       >
-                        حذف
+                        {t('حذف')}
                       </button>
                     )}
                   </td>
                   <td>{item.mimeType}</td>
-                  <td dir="ltr">{formatSize(item.fileSize)}</td>
-                  <td>{receivedAtFormatter.format(new Date(item.receivedAt))}</td>
+                  <td dir="ltr">{t(formatSize(item.fileSize))}</td>
+                  <td>
+                    {new Date(item.receivedAt).toLocaleString(t.lang === 'en' ? 'en-GB' : 'ar-PS', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                      timeZone: 'Asia/Hebron',
+                    })}
+                  </td>
                   <td>
                     {(canCreate || canUpdate) && (
                       <button
                         className="icon-button"
                         type="button"
                         disabled={saving || !classificationReady}
-                        title="تصنيف"
-                        aria-label={`تصنيف ${item.fileName}`}
+                        title={t('تصنيف')}
+                        aria-label={t('تصنيف {0}', [item.fileName])}
                         onClick={() => {
                           setSelectedId(item.id);
                           setMessage('');
@@ -294,7 +298,7 @@ export function TelegramInboxManager({
               ))}
             </tbody>
           </table>
-          {!items.length ? <p className="empty-state">لا توجد ملفات غير مصنفة.</p> : null}
+          {!items.length ? <p className="empty-state">{t('لا توجد ملفات غير مصنفة.')}</p> : null}
         </div>
 
         {selected ? (
@@ -306,14 +310,14 @@ export function TelegramInboxManager({
             <div className="section-title">
               <FileArchive size={18} />
               <div>
-                <h2>تصنيف الملف</h2>
+                <h2>{t('تصنيف الملف')}</h2>
                 <small>{selected.fileName}</small>
               </div>
               <button
                 className="icon-button dismiss"
                 type="button"
-                title="إغلاق"
-                aria-label="إغلاق التصنيف"
+                title={t('إغلاق')}
+                aria-label={t('إغلاق التصنيف')}
                 disabled={saving}
                 onClick={() => setSelectedId('')}
               >
@@ -325,14 +329,14 @@ export function TelegramInboxManager({
               disabled={saving || !classificationReady}
             >
               {canCreate && canUpdate && (
-                <div className="classification-mode" role="group" aria-label="طريقة ربط الملف">
+                <div className="classification-mode" role="group" aria-label={t('طريقة ربط الملف')}>
                   <button
                     type="button"
                     aria-pressed={mode === 'create'}
                     onClick={() => setMode('create')}
                   >
                     <FilePlus2 size={16} />
-                    ملف جديد
+                    {t('ملف جديد')}
                   </button>
                   <button
                     type="button"
@@ -340,19 +344,19 @@ export function TelegramInboxManager({
                     onClick={() => setMode('attach')}
                   >
                     <Paperclip size={16} />
-                    محتوى موجود
+                    {t('محتوى موجود')}
                   </button>
                 </div>
               )}
               <label>
-                السنة الدراسية
+                {t('السنة الدراسية')}
                 <select
-                  aria-label="السنة الدراسية"
+                  aria-label={t('السنة الدراسية')}
                   value={yearId}
                   onChange={(event) => resetPathAfterYear(event.target.value)}
                   required
                 >
-                  <option value="">اختر السنة</option>
+                  <option value="">{t('اختر السنة')}</option>
                   {years.map((year) => (
                     <option key={year.id} value={year.id}>
                       {year.nameAr}
@@ -361,9 +365,9 @@ export function TelegramInboxManager({
                 </select>
               </label>
               <label>
-                الفصل الدراسي
+                {t('الفصل الدراسي')}
                 <select
-                  aria-label="الفصل الدراسي"
+                  aria-label={t('الفصل الدراسي')}
                   value={semesterId}
                   onChange={(event) => {
                     setSemesterId(event.target.value);
@@ -374,7 +378,7 @@ export function TelegramInboxManager({
                   required
                   disabled={!yearId}
                 >
-                  <option value="">اختر الفصل</option>
+                  <option value="">{t('اختر الفصل')}</option>
                   {visibleSemesters.map((semester) => (
                     <option key={semester.id} value={semester.id}>
                       {semester.nameAr}
@@ -383,9 +387,9 @@ export function TelegramInboxManager({
                 </select>
               </label>
               <label>
-                المادة
+                {t('المادة')}
                 <select
-                  aria-label="المادة"
+                  aria-label={t('المادة')}
                   value={courseChoice}
                   onChange={(event) => {
                     setCourseChoice(event.target.value);
@@ -395,7 +399,7 @@ export function TelegramInboxManager({
                   required
                   disabled={!semesterId}
                 >
-                  <option value="">اختر المادة</option>
+                  <option value="">{t('اختر المادة')}</option>
                   {visibleCourses.map((course) => (
                     <option key={course.id} value={course.id}>
                       {course.nameAr}
@@ -406,9 +410,9 @@ export function TelegramInboxManager({
 
               {courseChoice && hasSections ? (
                 <label>
-                  القسم
+                  {t('القسم')}
                   <select
-                    aria-label="القسم"
+                    aria-label={t('القسم')}
                     value={sectionChoice}
                     onChange={(event) => {
                       setSectionChoice(event.target.value);
@@ -416,7 +420,7 @@ export function TelegramInboxManager({
                     }}
                     required
                   >
-                    <option value="">اختر القسم</option>
+                    <option value="">{t('اختر القسم')}</option>
                     {visibleSections.map((section) => (
                       <option key={section.id} value={section.id}>
                         {section.nameAr}
@@ -427,9 +431,9 @@ export function TelegramInboxManager({
               ) : null}
 
               <label>
-                نوع المحتوى
+                {t('نوع المحتوى')}
                 <select
-                  aria-label="نوع المحتوى"
+                  aria-label={t('نوع المحتوى')}
                   value={categoryId}
                   required
                   disabled={!courseChoice || (hasSections && !sectionChoice)}
@@ -439,7 +443,7 @@ export function TelegramInboxManager({
                     setTargetResult(null);
                   }}
                 >
-                  <option value="">اختر نوع المحتوى</option>
+                  <option value="">{t('اختر نوع المحتوى')}</option>
                   {visibleCategories.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.nameAr}
@@ -448,24 +452,24 @@ export function TelegramInboxManager({
                 </select>
               </label>
               {courseChoice && (!hasSections || sectionChoice) && !visibleCategories.length && (
-                <p className="form-message">لا توجد أنواع محتوى متاحة في هذا المسار.</p>
+                <p className="form-message">{t('لا توجد أنواع محتوى متاحة في هذا المسار.')}</p>
               )}
               {mode === 'attach' ? (
                 <>
                   <label>
-                    المحتوى
+                    {t('المحتوى')}
                     <select
-                      aria-label="المحتوى"
+                      aria-label={t('المحتوى')}
                       value={contentId}
                       required
                       disabled={!visibleTargets.length}
                       onChange={(event) => setContentId(event.target.value)}
                     >
-                      <option value="">اختر المحتوى</option>
+                      <option value="">{t('اختر المحتوى')}</option>
                       {visibleTargets.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.titleAr}
-                          {item.state === 'DRAFT' ? ' (مسودة)' : ''}
+                          {item.state === 'DRAFT' ? t(' (مسودة)') : ''}
                         </option>
                       ))}
                     </select>
@@ -473,17 +477,17 @@ export function TelegramInboxManager({
                   {targetCategory && !visibleTargets.length && (
                     <p className="form-message" role="status">
                       {!currentTargets
-                        ? 'جارٍ تحميل المحتوى…'
+                        ? t('جارٍ تحميل المحتوى…')
                         : currentTargets.items
-                          ? 'لا يوجد محتوى ملفات متاح في هذا النوع.'
-                          : 'تعذّر تحميل المحتوى. أعيدي اختيار نوع المحتوى للمحاولة مرة أخرى.'}
+                          ? t('لا يوجد محتوى ملفات متاح في هذا النوع.')
+                          : t('تعذّر تحميل المحتوى. أعيدي اختيار نوع المحتوى للمحاولة مرة أخرى.')}
                     </p>
                   )}
                 </>
               ) : (
                 <>
                   <label>
-                    العنوان
+                    {t('العنوان')}
                     <input
                       name="titleAr"
                       defaultValue={selected.fileName}
@@ -492,15 +496,15 @@ export function TelegramInboxManager({
                     />
                   </label>
                   <label>
-                    العنوان بالإنجليزية
+                    {t('العنوان بالإنجليزية')}
                     <input name="titleEn" dir="ltr" />
                   </label>
                   <label>
-                    الوصف
+                    {t('الوصف')}
                     <textarea name="descriptionAr" rows={4} />
                   </label>
                   <label>
-                    ترتيب العرض
+                    {t('ترتيب العرض')}
                     <input name="displayOrder" type="number" min="0" max="10000" required />
                   </label>
                 </>
@@ -513,12 +517,12 @@ export function TelegramInboxManager({
                     disabled={!validCategory || !validTarget}
                   >
                     <Paperclip size={17} />
-                    إرفاق الملف
+                    {t('إرفاق الملف')}
                   </button>
                 ) : (
                   <>
                     <button type="submit" value="draft" disabled={!validCategory}>
-                      حفظ كمسودة
+                      {t('حفظ كمسودة')}
                     </button>
                     {canPublish && (
                       <button
@@ -527,7 +531,7 @@ export function TelegramInboxManager({
                         value="publish"
                         disabled={!validCategory}
                       >
-                        <Check size={17} /> نشر مباشرة
+                        <Check size={17} /> {t('نشر مباشرة')}
                       </button>
                     )}
                   </>
@@ -539,17 +543,17 @@ export function TelegramInboxManager({
       </section>
 
       {pageCount > 1 ? (
-        <nav className="pagination" aria-label="صفحات الملفات الواردة">
+        <nav className="pagination" aria-label={t('صفحات الملفات الواردة')}>
           {page > 1 ? (
-            <a href={`?page=${page - 1}&search=${encodeURIComponent(search)}`}>السابق</a>
+            <a href={`?page=${page - 1}&search=${encodeURIComponent(search)}`}>{t('السابق')}</a>
           ) : (
             <span />
           )}
           <span>
-            صفحة {page} من {pageCount}
+            {t('صفحة')} {page} {t('من')} {pageCount}
           </span>
           {page < pageCount ? (
-            <a href={`?page=${page + 1}&search=${encodeURIComponent(search)}`}>التالي</a>
+            <a href={`?page=${page + 1}&search=${encodeURIComponent(search)}`}>{t('التالي')}</a>
           ) : (
             <span />
           )}

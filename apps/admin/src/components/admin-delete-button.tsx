@@ -4,19 +4,22 @@ import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 export function AdminDeleteButton({ id, name }: { id: string; name: string }) {
+  const t = useT();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
 
   async function remove() {
-    if (!confirm(`سيتم حذف حساب المشرف ${name} نهائيًا وإلغاء جلساته. هل أنت متأكد؟`)) return;
+    if (!confirm(t('سيتم حذف حساب المشرف {0} نهائيًا وإلغاء جلساته. هل أنت متأكد؟', [name])))
+      return;
     setDeleting(true);
     try {
       await clientApi(`admins/${id}`, { method: 'DELETE' });
       router.refresh();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'تعذر حذف حساب المشرف.');
+      alert(error instanceof Error ? t(error.message) : t('تعذر حذف حساب المشرف.'));
       setDeleting(false);
     }
   }
@@ -25,8 +28,8 @@ export function AdminDeleteButton({ id, name }: { id: string; name: string }) {
     <button
       className="icon-button danger"
       type="button"
-      title="حذف المشرف"
-      aria-label={`حذف المشرف ${name}`}
+      title={t('حذف المشرف')}
+      aria-label={t('حذف المشرف {0}', [name])}
       disabled={deleting}
       onClick={() => void remove()}
     >

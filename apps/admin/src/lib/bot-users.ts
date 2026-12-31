@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 export const usageLabels: Record<string, string> = {
   START: 'بدء البوت',
   MENU: 'فتح القائمة',
@@ -10,8 +12,8 @@ export const usageLabels: Record<string, string> = {
   DOWNLOAD_REQUEST: 'طلب ملف',
 };
 
-export function activityDate(value: string) {
-  return new Intl.DateTimeFormat('ar-PS-u-nu-latn', {
+export function activityDate(lang: Lang, value: string) {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-PS-u-nu-latn', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

@@ -6,6 +6,7 @@ import {
   serverApi,
   ServerApiError,
 } from '../../../src/lib/server-api';
+import { getT } from '../../../src/lib/i18n-server';
 
 type Data = {
   welcomeMessage: string;
@@ -23,6 +24,7 @@ type Data = {
   }>;
 };
 export default async function BotManagementPage() {
+  const t = await getT();
   const admin = await getCurrentAdmin();
   if (!hasPermission(admin, 'bots.read')) redirect('/dashboard');
   let initial: Data;
@@ -36,9 +38,9 @@ export default async function BotManagementPage() {
     ) {
       return (
         <main className="page">
-          <h1>البوت والإعلانات</h1>
+          <h1>{t('البوت والإعلانات')}</h1>
           <p className="notice" role="status">
-            إعدادات البوت غير متاحة حالياً لهذا الحساب.
+            {t('إعدادات البوت غير متاحة حالياً لهذا الحساب.')}
           </p>
         </main>
       );

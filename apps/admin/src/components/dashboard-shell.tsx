@@ -6,6 +6,7 @@ import { Menu, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
 import { ActionHistoryControls } from './action-history-controls';
 import { HubBrand } from './hub-brand';
 import styles from './dashboard-shell.module.css';
+import { LanguageToggle, useT } from './language-provider';
 
 export function DashboardShell({
   navigation,
@@ -18,12 +19,13 @@ export function DashboardShell({
   routes: Array<{ href: string; label: string }>;
   children: ReactNode;
 }) {
+  const t = useT();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const title =
     routes.find((route) => pathname === route.href || pathname?.startsWith(`${route.href}/`))
-      ?.label ?? 'لوحة الإدارة';
+      ?.label ?? t('لوحة الإدارة');
 
   useEffect(() => {
     drawer.current?.close();
@@ -41,7 +43,7 @@ export function DashboardShell({
     <div className={`app-shell dashboard-shell ${styles.shell}${collapsed ? ' is-collapsed' : ''}`}>
       <aside className="sidebar">
         <HubBrand />
-        <nav aria-label="التنقل الرئيسي">{navigation}</nav>
+        <nav aria-label={t('التنقل الرئيسي')}>{navigation}</nav>
         {account}
       </aside>
       <div className="content-shell">
@@ -49,27 +51,32 @@ export function DashboardShell({
           <button
             className="icon-button desktop-menu-toggle"
             type="button"
-            aria-label={collapsed ? 'توسيع القائمة' : 'تصغير القائمة'}
-            title={collapsed ? 'توسيع القائمة' : 'تصغير القائمة'}
+            aria-label={collapsed ? t('توسيع القائمة') : t('تصغير القائمة')}
+            title={collapsed ? t('توسيع القائمة') : t('تصغير القائمة')}
             aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
           >
-            {collapsed ? <PanelRightOpen size={20} /> : <PanelRightClose size={20} />}
+            {collapsed ? (
+              <PanelRightOpen className="directional-icon" size={20} />
+            ) : (
+              <PanelRightClose className="directional-icon" size={20} />
+            )}
           </button>
           <button
             className="icon-button mobile-menu-toggle"
             type="button"
-            aria-label="فتح القائمة"
-            title="فتح القائمة"
+            aria-label={t('فتح القائمة')}
+            title={t('فتح القائمة')}
             aria-haspopup="dialog"
             onClick={() => drawer.current?.showModal()}
           >
             <Menu size={21} />
           </button>
           <div className="workspace-location">
-            <span>لوحة الإدارة</span>
+            <span>{t('لوحة الإدارة')}</span>
             <strong>{title}</strong>
           </div>
+          <LanguageToggle />
           <ActionHistoryControls />
         </header>
         {children}
@@ -77,7 +84,7 @@ export function DashboardShell({
       <dialog
         ref={drawer}
         className="navigation-drawer"
-        aria-label="التنقل الرئيسي"
+        aria-label={t('التنقل الرئيسي')}
         onClick={(event) => {
           if (event.target === event.currentTarget) drawer.current?.close();
         }}
@@ -87,15 +94,15 @@ export function DashboardShell({
           <button
             className="icon-button"
             type="button"
-            aria-label="إغلاق القائمة"
-            title="إغلاق القائمة"
+            aria-label={t('إغلاق القائمة')}
+            title={t('إغلاق القائمة')}
             onClick={() => drawer.current?.close()}
           >
             <X size={20} />
           </button>
         </div>
         <nav
-          aria-label="التنقل على الهاتف"
+          aria-label={t('التنقل على الهاتف')}
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('a')) drawer.current?.close();
           }}

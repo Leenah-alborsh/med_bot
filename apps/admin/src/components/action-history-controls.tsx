@@ -4,6 +4,7 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 type Status = {
   canUndo: boolean;
@@ -13,6 +14,7 @@ type Status = {
 };
 
 export function ActionHistoryControls() {
+  const t = useT();
   const router = useRouter();
   const [status, setStatus] = useState<Status>({
     canUndo: false,
@@ -41,7 +43,7 @@ export function ActionHistoryControls() {
       setStatus(await clientApi<Status>(`audit/actions/${action}`, { method: 'POST' }));
       router.refresh();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'تعذر تنفيذ العملية.');
+      alert(error instanceof Error ? t(error.message) : t('تعذر تنفيذ العملية.'));
       await load();
     } finally {
       setBusy(false);
@@ -49,11 +51,11 @@ export function ActionHistoryControls() {
   }
 
   return (
-    <div className="action-history-controls" aria-label="التراجع والتقدم">
+    <div className="action-history-controls" aria-label={t('التراجع والتقدم')}>
       <button
         className="icon-button"
         type="button"
-        title={status.undoLabel ?? 'لا توجد عملية للتراجع'}
+        title={status.undoLabel ? t(status.undoLabel) : t('لا توجد عملية للتراجع')}
         disabled={busy || !status.canUndo}
         onClick={() => void run('undo')}
       >
@@ -62,7 +64,7 @@ export function ActionHistoryControls() {
       <button
         className="icon-button"
         type="button"
-        title={status.redoLabel ?? 'لا توجد عملية للتقدم'}
+        title={status.redoLabel ? t(status.redoLabel) : t('لا توجد عملية للتقدم')}
         disabled={busy || !status.canRedo}
         onClick={() => void run('redo')}
       >

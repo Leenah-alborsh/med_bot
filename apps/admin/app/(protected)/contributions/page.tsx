@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentAdmin, serverApi, ServerApiError } from '../../../src/lib/server-api';
 import { contributionLabels } from '../../../src/lib/contribution-labels';
+import { getT } from '../../../src/lib/i18n-server';
 
 type Report = {
   month: string;
@@ -37,7 +38,6 @@ type Report = {
     }>;
   };
 };
-const date = (value: string) => new Date(value).toLocaleString('ar', { timeZone: 'Asia/Hebron' });
 const stateLabels: Record<string, string> = {
   DRAFT: 'مسودة',
   PUBLISHED: 'منشور',
@@ -49,6 +49,9 @@ export default async function Page({
 }: {
   searchParams: Promise<{ month?: string; adminId?: string; page?: string }>;
 }) {
+  const t = await getT();
+  const date = (value: string) =>
+    new Date(value).toLocaleString(t.locale, { timeZone: 'Asia/Hebron' });
   const admin = await getCurrentAdmin();
   if (!admin.roleKeys.includes('super-admin')) redirect('/dashboard');
   const search = await searchParams;
@@ -66,23 +69,29 @@ export default async function Page({
     const status = error instanceof ServerApiError ? error.status : null;
     const message =
       status === 403
-        ? 'لا يملك هذا الحساب صلاحية الاطلاع على تقرير المساهمات.'
+        ? t('لا يملك هذا الحساب صلاحية الاطلاع على تقرير المساهمات.')
         : status === 400
-          ? 'تعذّر عرض التقرير وفق الخيارات المحددة. يُرجى فتح التقرير بالشهر الحالي.'
-          : 'تقرير مساهمات المشرفين غير متاح حاليًا. يُرجى المحاولة مرة أخرى لاحقًا، وفي حال استمرار المشكلة يُرجى التواصل مع الدعم الفني.';
+          ? t('تعذّر عرض التقرير وفق الخيارات المحددة. يُرجى فتح التقرير بالشهر الحالي.')
+          : t(
+              'تقرير مساهمات المشرفين غير متاح حاليًا. يُرجى المحاولة مرة أخرى لاحقًا، وفي حال استمرار المشكلة يُرجى التواصل مع الدعم الفني.',
+            );
     return (
       <main className="page">
         <header className="page-heading">
-          <h1>مساهمات المشرفين</h1>
+          <h1>{t('مساهمات المشرفين')}</h1>
         </header>
         <section role="alert">
-          <h2>تعذّر عرض التقرير</h2>
+          <h2>{t('تعذّر عرض التقرير')}</h2>
           <p>{message}</p>
-          {status !== null && <p>رمز الخطأ: {status}</p>}
-          <p>لا يعني ذلك عدم وجود مساهمات مسجّلة.</p>
-          <Link href="/contributions">إعادة المحاولة</Link>
+          {status !== null && (
+            <p>
+              {t('رمز الخطأ:')} {status}
+            </p>
+          )}
+          <p>{t('لا يعني ذلك عدم وجود مساهمات مسجّلة.')}</p>
+          <Link href="/contributions">{t('إعادة المحاولة')}</Link>
           {' · '}
-          <Link href="/dashboard">العودة إلى الرئيسية</Link>
+          <Link href="/dashboard">{t('العودة إلى الرئيسية')}</Link>
         </section>
       </main>
     );
@@ -94,42 +103,45 @@ export default async function Page({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">متابعة الفريق</p>
-          <h1>مساهمات المشرفين</h1>
+          <p className="eyebrow">{t('متابعة الفريق')}</p>
+          <h1>{t('مساهمات المشرفين')}</h1>
         </div>
       </header>
       <form method="get" className="inline-upload">
         <label>
-          الشهر <input type="month" name="month" defaultValue={data.month} required />
+          {t('الشهر')} <input type="month" name="month" defaultValue={data.month} required />
         </label>
-        <button type="submit">عرض الشهر</button>
+        <button type="submit">{t('عرض الشهر')}</button>
       </form>
       <p>
-        نسبة المساهمة = عدد ملفات تليجرام المنسوبة للمشرف ÷ مجموع ملفات الفريق خلال الشهر. يُحسب
-        الشهر بتوقيت فلسطين. تشمل الملفات المصنّفة من الوارد والمنشورة والمسودات، ولا تُحسب الروابط
-        الخارجية.
+        {t(
+          'نسبة المساهمة = عدد ملفات تليجرام المنسوبة للمشرف ÷ مجموع ملفات الفريق خلال الشهر. يُحسب الشهر بتوقيت فلسطين. تشمل الملفات المصنّفة من الوارد والمنشورة والمسودات، ولا تُحسب الروابط الخارجية.',
+        )}
       </p>
       <p>
-        إجمالي الملفات المنسوبة للفريق: <strong>{data.totalUploads}</strong>. هذه النسبة تقيس عدد
-        الملفات، ولا تقيس جودة العمل أو ساعات الدوام. يُعرض النشاط المسجّل منفصلًا، دون احتساب تسجيل
-        الدخول.
+        {t('إجمالي الملفات المنسوبة للفريق:')} <strong>{data.totalUploads}</strong>
+        {t(
+          '. هذه النسبة تقيس عدد الملفات، ولا تقيس جودة العمل أو ساعات الدوام. يُعرض النشاط المسجّل منفصلًا، دون احتساب تسجيل الدخول.',
+        )}
       </p>
       {data.unattributedUploads > 0 && (
         <p role="status">
-          هناك {data.unattributedUploads} ملفًا دون اسم رافع محفوظ؛ لا تدخل في نسب الفريق. الملفات
-          المحذوفة نهائيًا لا تدخل في عدد الملفات الحالي، وتبقى العمليات المسجّلة في سجل النشاط.
+          {t('هناك')} {data.unattributedUploads}{' '}
+          {t(
+            'ملفًا دون اسم رافع محفوظ؛ لا تدخل في نسب الفريق. الملفات المحذوفة نهائيًا لا تدخل في عدد الملفات الحالي، وتبقى العمليات المسجّلة في سجل النشاط.',
+          )}
         </p>
       )}
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>المشرف</th>
-              <th>الملفات</th>
-              <th>نسبة المساهمة</th>
-              <th>العمليات</th>
-              <th>آخر نشاط في الشهر</th>
-              <th>التفاصيل</th>
+              <th>{t('المشرف')}</th>
+              <th>{t('الملفات')}</th>
+              <th>{t('نسبة المساهمة')}</th>
+              <th>{t('العمليات')}</th>
+              <th>{t('آخر نشاط في الشهر')}</th>
+              <th>{t('التفاصيل')}</th>
             </tr>
           </thead>
           <tbody>
@@ -144,41 +156,46 @@ export default async function Page({
                   <progress
                     value={item.percentage}
                     max={100}
-                    aria-label={`نسبة مساهمة ${item.displayNameAr}`}
+                    aria-label={t('نسبة مساهمة {0}', [item.displayNameAr])}
                   />{' '}
                   {item.percentage}%
                 </td>
                 <td>{item.totalActions}</td>
-                <td>{item.lastActivity ? date(item.lastActivity) : 'لا يوجد نشاط مسجّل'}</td>
+                <td>{item.lastActivity ? date(item.lastActivity) : t('لا يوجد نشاط مسجّل')}</td>
                 <td>
-                  <Link href={detailUrl(item.id)}>عرض الملفات والنشاط</Link>
+                  <Link href={detailUrl(item.id)}>{t('عرض الملفات والنشاط')}</Link>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {!data.items.length && <p>لا يوجد مشرفون.</p>}
+      {!data.items.length && <p>{t('لا يوجد مشرفون.')}</p>}
       {selected && data.details && (
-        <section aria-label="تفاصيل مساهمة المشرف">
-          <h2>{selected.displayNameAr} — تفاصيل الشهر</h2>
+        <section aria-label={t('تفاصيل مساهمة المشرف')}>
+          <h2>
+            {selected.displayNameAr} {t('— تفاصيل الشهر')}
+          </h2>
           <ul>
             {selected.actions.map((action) => (
               <li key={action.actionKey}>
-                {contributionLabels[action.actionKey] ?? action.actionKey}: {action.count}
+                {t(contributionLabels[action.actionKey] ?? action.actionKey)}: {action.count}
               </li>
             ))}
           </ul>
-          <h3>الملفات المرفوعة ({data.details.totalFiles})</h3>
+          <h3>
+            {t('الملفات المرفوعة (')}
+            {data.details.totalFiles})
+          </h3>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>الملف</th>
-                  <th>المحتوى</th>
-                  <th>الحالة</th>
-                  <th>التاريخ</th>
-                  <th>فتح</th>
+                  <th>{t('الملف')}</th>
+                  <th>{t('المحتوى')}</th>
+                  <th>{t('الحالة')}</th>
+                  <th>{t('التاريخ')}</th>
+                  <th>{t('فتح')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,7 +203,7 @@ export default async function Page({
                   <tr key={file.id}>
                     <td>{file.originalFilename}</td>
                     <td>{file.contentItem.titleAr}</td>
-                    <td>{stateLabels[file.contentItem.state]}</td>
+                    <td>{t(stateLabels[file.contentItem.state] ?? file.contentItem.state)}</td>
                     <td>{date(file.createdAt)}</td>
                     <td>
                       <a
@@ -194,7 +211,7 @@ export default async function Page({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        فتح الملف
+                        {t('فتح الملف')}
                       </a>
                     </td>
                   </tr>
@@ -202,30 +219,30 @@ export default async function Page({
               </tbody>
             </table>
           </div>
-          {!data.details.totalFiles && <p>لا توجد ملفات منسوبة لهذا المشرف في هذا الشهر.</p>}
-          <nav aria-label="صفحات ملفات المشرف">
+          {!data.details.totalFiles && <p>{t('لا توجد ملفات منسوبة لهذا المشرف في هذا الشهر.')}</p>}
+          <nav aria-label={t('صفحات ملفات المشرف')}>
             {data.details.page > 1 && (
-              <Link href={detailUrl(selected.id, data.details.page - 1)}>السابق</Link>
+              <Link href={detailUrl(selected.id, data.details.page - 1)}>{t('السابق')}</Link>
             )}{' '}
-            صفحة {data.details.page}{' '}
+            {t('صفحة')} {data.details.page}{' '}
             {data.details.page * data.details.pageSize < data.details.totalFiles && (
-              <Link href={detailUrl(selected.id, data.details.page + 1)}>التالي</Link>
+              <Link href={detailUrl(selected.id, data.details.page + 1)}>{t('التالي')}</Link>
             )}
           </nav>
-          <h3>آخر 50 عملية في الشهر</h3>
+          <h3>{t('آخر 50 عملية في الشهر')}</h3>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>العملية</th>
-                  <th>العنصر</th>
-                  <th>التاريخ</th>
+                  <th>{t('العملية')}</th>
+                  <th>{t('العنصر')}</th>
+                  <th>{t('التاريخ')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.details.events.map((event) => (
                   <tr key={event.id}>
-                    <td>{contributionLabels[event.actionKey] ?? event.actionKey}</td>
+                    <td>{t(contributionLabels[event.actionKey] ?? event.actionKey)}</td>
                     <td>{event.entityId ?? event.entityType}</td>
                     <td>{date(event.createdAt)}</td>
                   </tr>

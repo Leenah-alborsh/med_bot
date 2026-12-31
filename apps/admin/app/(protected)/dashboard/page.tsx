@@ -13,6 +13,7 @@ import {
 import Link from 'next/link';
 import { getCurrentAdmin, hasPermission, serverApi } from '../../../src/lib/server-api';
 import { DistributionChart } from '../../../src/components/distribution-chart';
+import { getT } from '../../../src/lib/i18n-server';
 
 type Stats = {
   totalUniqueStudents: number;
@@ -25,6 +26,7 @@ type Stats = {
 type PageResult = { total: number };
 
 export default async function DashboardPage() {
+  const t = await getT();
   const admin = await getCurrentAdmin();
   const canCatalog = hasPermission(admin, 'catalog.read');
   const canContent = hasPermission(admin, 'content.read');
@@ -37,31 +39,53 @@ export default async function DashboardPage() {
   ]);
 
   const operational = [
-    years && { label: 'السنوات المتاحة', value: years.total, icon: GraduationCap, href: '/years' },
-    courses && { label: 'المواد المتاحة', value: courses.total, icon: BookOpen, href: '/courses' },
-    sections && { label: 'الأقسام المتاحة', value: sections.total, icon: Boxes, href: '/sections' },
-    content && { label: 'عناصر المحتوى', value: content.total, icon: FileText, href: '/content' },
+    years && {
+      label: t('السنوات المتاحة'),
+      value: years.total,
+      icon: GraduationCap,
+      href: '/years',
+    },
+    courses && {
+      label: t('المواد المتاحة'),
+      value: courses.total,
+      icon: BookOpen,
+      href: '/courses',
+    },
+    sections && {
+      label: t('الأقسام المتاحة'),
+      value: sections.total,
+      icon: Boxes,
+      href: '/sections',
+    },
+    content && {
+      label: t('عناصر المحتوى'),
+      value: content.total,
+      icon: FileText,
+      href: '/content',
+    },
   ].filter(Boolean) as Array<{ label: string; value: number; icon: typeof BookOpen; href: string }>;
 
   return (
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">نظرة عامة</p>
-          <h1>مرحبًا، {admin.displayNameAr}</h1>
-          <p className="muted">المكتبة التعليمية ونشاط الطلاب</p>
+          <p className="eyebrow">{t('نظرة عامة')}</p>
+          <h1>
+            {t('مرحبًا،')} {admin.displayNameAr}
+          </h1>
+          <p className="muted">{t('المكتبة التعليمية ونشاط الطلاب')}</p>
         </div>
         <div className="dashboard-quick-actions">
           {hasPermission(admin, 'content.update') && (
             <Link className="primary" href="/uploads">
               <UploadCloud size={17} />
-              رفع ملف
+              {t('رفع ملف')}
             </Link>
           )}
           {canContent && hasPermission(admin, 'content.create') && (
             <Link className="secondary-action" href="/telegram-inbox">
               <Inbox size={17} />
-              الملفات الواردة
+              {t('الملفات الواردة')}
             </Link>
           )}
         </div>
@@ -71,7 +95,7 @@ export default async function DashboardPage() {
         <>
           <div className="section-title">
             <Bot size={19} />
-            <h2>المحتوى المتاح لك</h2>
+            <h2>{t('المحتوى المتاح لك')}</h2>
           </div>
           <section className="metric-grid operational-grid">
             {operational.map(({ label, value, icon: Icon, href }, index) => (
@@ -80,7 +104,7 @@ export default async function DashboardPage() {
                   <Icon size={18} /> {label}
                 </span>
                 <strong>{value}</strong>
-                <ArrowUpLeft className="metric-arrow" size={17} />
+                <ArrowUpLeft className="metric-arrow directional-icon" size={17} />
               </Link>
             ))}
           </section>
@@ -91,32 +115,33 @@ export default async function DashboardPage() {
         <>
           <div className="section-title">
             <Activity size={19} />
-            <h2>نشاط الطلاب</h2>
+            <h2>{t('نشاط الطلاب')}</h2>
           </div>
           <section className="metric-grid">
             <article className="metric" data-tone="0">
               <span>
-                <GraduationCap size={18} /> إجمالي الطلاب
+                <GraduationCap size={18} /> {t('إجمالي الطلاب')}
               </span>
               <strong>{stats.totalUniqueStudents}</strong>
             </article>
             <article className="metric" data-tone="1">
               <span>
-                <UserRoundPlus size={18} /> طلاب جدد · {stats.definitions?.newStudentsDays ?? 30}{' '}
-                يومًا
+                <UserRoundPlus size={18} /> {t('طلاب جدد ·')}{' '}
+                {stats.definitions?.newStudentsDays ?? 30} {t('يومًا')}
               </span>
               <strong>{stats.newStudents}</strong>
             </article>
             <article className="metric" data-tone="2">
               <span>
-                <Activity size={18} /> نشطون · {stats.definitions?.recentlyActiveDays ?? 7} أيام
+                <Activity size={18} /> {t('نشطون ·')} {stats.definitions?.recentlyActiveDays ?? 7}{' '}
+                {t('أيام')}
               </span>
               <strong>{stats.recentlyActiveStudents}</strong>
             </article>
           </section>
           <div className="dashboard-charts">
             <DistributionChart
-              title="الطلاب حسب السنة الدراسية"
+              title={t('الطلاب حسب السنة الدراسية')}
               items={stats.studentsPerAcademicYear.map((row) => ({
                 id: row.academicYearId,
                 label: row.nameAr,
@@ -124,8 +149,8 @@ export default async function DashboardPage() {
               }))}
             />
             <DistributionChart
-              title="الطلاب حسب البوت"
-              unit="اشتراك"
+              title={t('الطلاب حسب البوت')}
+              unit={t('اشتراك')}
               items={stats.studentsPerBot.map((row) => ({
                 id: row.botId,
                 label: row.displayName,
@@ -136,8 +161,9 @@ export default async function DashboardPage() {
         </>
       ) : (
         <p className="permission-note">
-          إحصاءات الطلاب غير ظاهرة لأن دورك لا يتضمن صلاحية قراءة الإحصائيات. يمكنك إدارة المحتوى
-          المتاح لك من القوائم.
+          {t(
+            'إحصاءات الطلاب غير ظاهرة لأن دورك لا يتضمن صلاحية قراءة الإحصائيات. يمكنك إدارة المحتوى المتاح لك من القوائم.',
+          )}
         </p>
       )}
     </main>

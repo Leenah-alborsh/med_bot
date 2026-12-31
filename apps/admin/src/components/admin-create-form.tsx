@@ -4,6 +4,7 @@ import { Check, Copy, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 interface Role {
   id: string;
@@ -13,6 +14,7 @@ interface Role {
 type Invitation = { link: string; email: string; expiresAt: string };
 
 export function AdminCreateForm({ roles }: { roles: Role[] }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState('');
   const [invitation, setInvitation] = useState<Invitation | null>(null);
@@ -44,7 +46,7 @@ export function AdminCreateForm({ roles }: { roles: Role[] }) {
       form.reset();
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر إنشاء الحساب.');
+      setError(caught instanceof Error ? t(caught.message) : t('تعذر إنشاء الحساب.'));
     }
   }
 
@@ -58,26 +60,26 @@ export function AdminCreateForm({ roles }: { roles: Role[] }) {
     <section className="admin-create">
       <div className="section-title">
         <UserPlus size={19} />
-        <h2>إضافة مشرف جديد</h2>
+        <h2>{t('إضافة مشرف جديد')}</h2>
       </div>
       <p className="muted">
-        أنشئ الحساب وحدد دوره، ثم أرسل له رابط الدعوة ليختار كلمة مروره بنفسه.
+        {t('أنشئ الحساب وحدد دوره، ثم أرسل له رابط الدعوة ليختار كلمة مروره بنفسه.')}
       </p>
       <form className="form form-grid" onSubmit={submit}>
         <label>
-          البريد الإلكتروني
+          {t('البريد الإلكتروني')}
           <input name="email" type="email" autoComplete="off" required />
         </label>
         <label>
-          الاسم بالعربية
+          {t('الاسم بالعربية')}
           <input name="displayNameAr" required />
         </label>
         <label>
-          الاسم بالإنجليزية
+          {t('الاسم بالإنجليزية')}
           <input name="displayNameEn" dir="ltr" required />
         </label>
         <fieldset>
-          <legend>الصلاحيات حسب الدور</legend>
+          <legend>{t('الصلاحيات حسب الدور')}</legend>
           {roles.map((role) => (
             <label className="check" key={role.id}>
               <input name="roleIds" type="checkbox" value={role.id} />
@@ -91,30 +93,31 @@ export function AdminCreateForm({ roles }: { roles: Role[] }) {
           </p>
         )}
         <button className="primary" type="submit">
-          <UserPlus size={17} /> إنشاء الحساب وإصدار الدعوة
+          <UserPlus size={17} /> {t('إنشاء الحساب وإصدار الدعوة')}
         </button>
       </form>
       {invitation && (
         <div className="invitation-panel" role="status">
           <div>
             <Check size={20} />
-            <strong>تم إنشاء الحساب، وبانتظار تفعيل المشرف</strong>
+            <strong>{t('تم إنشاء الحساب، وبانتظار تفعيل المشرف')}</strong>
           </div>
           <p>
-            أرسل هذا الرابط إلى <bdi>{invitation.email}</bdi>. سيختار كلمة مروره ثم يسجل الدخول.
+            {t('أرسل هذا الرابط إلى')} <bdi>{invitation.email}</bdi>
+            {t('. سيختار كلمة مروره ثم يسجل الدخول.')}
           </p>
           <div className="invitation-link">
             <input readOnly dir="ltr" value={invitation.link} />
             <button type="button" onClick={copyInvitation}>
-              <Copy size={17} /> {copied ? 'تم النسخ' : 'نسخ الرابط'}
+              <Copy size={17} /> {copied ? t('تم النسخ') : t('نسخ الرابط')}
             </button>
           </div>
           <small>
-            ينتهي الرابط في {new Date(invitation.expiresAt).toLocaleString('ar')} ويعمل مرة واحدة
-            فقط.
+            {t('ينتهي الرابط في')} {new Date(invitation.expiresAt).toLocaleString(t.locale)}{' '}
+            {t('ويعمل مرة واحدة فقط.')}
           </small>
           <a className="secondary-link" href={invitation.link} target="_blank" rel="noreferrer">
-            فتح صفحة التفعيل للتجربة
+            {t('فتح صفحة التفعيل للتجربة')}
           </a>
         </div>
       )}

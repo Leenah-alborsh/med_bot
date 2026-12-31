@@ -12,6 +12,7 @@ import {
   type UsageFilters,
 } from '../../../src/lib/bot-users';
 import { BotUsageFilters, UsagePagination } from '../../../src/components/bot-usage-filters';
+import { getT } from '../../../src/lib/i18n-server';
 
 type Result = {
   total: number;
@@ -40,6 +41,7 @@ export default async function BotUsersPage({
 }: {
   searchParams: Promise<UsageFilters>;
 }) {
+  const t = await getT();
   const admin = await getCurrentAdmin();
   if (!admin.roleKeys.includes('super-admin')) redirect('/dashboard');
   const filters = await searchParams;
@@ -50,9 +52,11 @@ export default async function BotUsersPage({
     if (error instanceof ServerApiError && error.status === 400)
       return (
         <main className="page">
-          <h1>مستخدمو البوت</h1>
-          <p role="alert">تحقق من التواريخ ورقم الصفحة. تاريخ البداية يجب أن يسبق النهاية.</p>
-          <Link href="/bot-users">إعادة ضبط الفلاتر</Link>
+          <h1>{t('مستخدمو البوت')}</h1>
+          <p role="alert">
+            {t('تحقق من التواريخ ورقم الصفحة. تاريخ البداية يجب أن يسبق النهاية.')}
+          </p>
+          <Link href="/bot-users">{t('إعادة ضبط الفلاتر')}</Link>
         </main>
       );
     throw error;
@@ -61,47 +65,53 @@ export default async function BotUsersPage({
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">للسوبر أدمن</p>
-          <h1>مستخدمو البوت</h1>
+          <p className="eyebrow">{t('للسوبر أدمن')}</p>
+          <h1>{t('مستخدمو البوت')}</h1>
           <p className={`muted ${styles.intro}`}>
-            الجلسة تبدأ بأول تفاعل، ثم بعد انقطاع 30 دقيقة. فتح المحادثة وحده لا يُحسب. عدّ الجلسات
-            والتفاعلات يبدأ من تفعيل التتبّع؛ سجلات المحتوى السابقة متاحة.
+            {t(
+              'الجلسة تبدأ بأول تفاعل، ثم بعد انقطاع 30 دقيقة. فتح المحادثة وحده لا يُحسب. عدّ الجلسات والتفاعلات يبدأ من تفعيل التتبّع؛ سجلات المحتوى السابقة متاحة.',
+            )}
           </p>
         </div>
       </header>
       <BotUsageFilters filters={filters} search />
-      <section className={styles.metrics} aria-label="ملخص الاستخدام">
+      <section className={styles.metrics} aria-label={t('ملخص الاستخدام')}>
         {[
-          { label: 'المستخدمون', value: result.total, icon: Users, note: 'حسب الفلاتر المحددة' },
           {
-            label: 'الجلسات',
+            label: t('المستخدمون'),
+            value: result.total,
+            icon: Users,
+            note: t('حسب الفلاتر المحددة'),
+          },
+          {
+            label: t('الجلسات'),
             value: result.summary.sessions,
             icon: LogIn,
-            note: 'حسب الفلاتر المحددة',
+            note: t('حسب الفلاتر المحددة'),
           },
           {
-            label: 'التفاعلات',
+            label: t('التفاعلات'),
             value: result.summary.interactions,
             icon: Activity,
-            note: 'حسب الفلاتر المحددة',
+            note: t('حسب الفلاتر المحددة'),
           },
           {
-            label: 'طلبات المحتوى',
+            label: t('طلبات المحتوى'),
             value: result.summary.contentUses,
             icon: FileText,
-            note: 'حسب الفلاتر المحددة',
+            note: t('حسب الفلاتر المحددة'),
           },
           {
-            label: 'نشطون خلال 24 ساعة',
+            label: t('نشطون خلال 24 ساعة'),
             value: result.summary.activeToday,
             icon: UserCheck,
-            note: 'جميع المستخدمين',
+            note: t('جميع المستخدمين'),
           },
           {
-            label: 'نشطون خلال 7 أيام',
+            label: t('نشطون خلال 7 أيام'),
             value: result.summary.activeWeek,
             icon: CalendarDays,
-            note: 'جميع المستخدمين',
+            note: t('جميع المستخدمين'),
           },
         ].map(({ label, value, icon: Icon, note }) => (
           <article className={styles.metric} key={label}>
@@ -115,19 +125,21 @@ export default async function BotUsersPage({
         ))}
       </section>
       <div className={styles.tableHeading}>
-        <h2>قائمة المستخدمين</h2>
-        <p>مرتبة حسب آخر نشاط · {result.total.toLocaleString('en-US')} مستخدم</p>
+        <h2>{t('قائمة المستخدمين')}</h2>
+        <p>
+          {t('مرتبة حسب آخر نشاط ·')} {result.total.toLocaleString('en-US')} {t('مستخدم')}
+        </p>
       </div>
       <div className={`table-wrap ${styles.usersTable}`}>
         <table>
           <thead>
             <tr>
-              <th>المستخدم</th>
-              <th>السنة</th>
-              <th>أوقات النشاط</th>
-              <th>نشاط البوت</th>
-              <th>المحتوى المستخدم</th>
-              <th>التفاصيل</th>
+              <th>{t('المستخدم')}</th>
+              <th>{t('السنة')}</th>
+              <th>{t('أوقات النشاط')}</th>
+              <th>{t('نشاط البوت')}</th>
+              <th>{t('المحتوى المستخدم')}</th>
+              <th>{t('التفاصيل')}</th>
             </tr>
           </thead>
           <tbody>
@@ -140,18 +152,22 @@ export default async function BotUsersPage({
                     <bdi>{user.telegramUserId}</bdi>
                   </div>
                 </td>
-                <td data-label="السنة الدراسية">
-                  {user.selectedAcademicYear?.nameAr ?? 'غير محددة'}
+                <td data-label={t('السنة الدراسية')}>
+                  {user.selectedAcademicYear?.nameAr ?? t('غير محددة')}
                 </td>
                 <td>
                   <div className={styles.dates}>
                     <div className={styles.dateLine}>
-                      <small>آخر نشاط</small>
-                      <time dateTime={user.lastSeenAt}>{activityDate(user.lastSeenAt)}</time>
+                      <small>{t('آخر نشاط')}</small>
+                      <time dateTime={user.lastSeenAt}>
+                        {activityDate(t.lang, user.lastSeenAt)}
+                      </time>
                     </div>
                     <div className={styles.dateLine}>
-                      <small>أول استخدام</small>
-                      <time dateTime={user.firstSeenAt}>{activityDate(user.firstSeenAt)}</time>
+                      <small>{t('أول استخدام')}</small>
+                      <time dateTime={user.firstSeenAt}>
+                        {activityDate(t.lang, user.firstSeenAt)}
+                      </time>
                     </div>
                   </div>
                 </td>
@@ -159,7 +175,7 @@ export default async function BotUsersPage({
                   <div className={styles.counts}>
                     <div>
                       <strong>{user.sessions}</strong>
-                      <small>جلسات</small>
+                      <small>{t('جلسات')}</small>
                     </div>
                     <div>
                       <strong>{user.starts}</strong>
@@ -169,15 +185,15 @@ export default async function BotUsersPage({
                     </div>
                     <div>
                       <strong>{user.interactions}</strong>
-                      <small>تفاعلات</small>
+                      <small>{t('تفاعلات')}</small>
                     </div>
                   </div>
                 </td>
-                <td data-label="المحتوى المستخدم">
+                <td data-label={t('المحتوى المستخدم')}>
                   <div className={styles.contentUses}>
                     {user.contentUses.map((row) => (
                       <span className={styles.contentBadge} key={row.type}>
-                        {usageLabels[row.type] ?? row.type} <strong>{row.count}</strong>
+                        {t(usageLabels[row.type] ?? row.type)} <strong>{row.count}</strong>
                       </span>
                     ))}
                     {!user.contentUses.length && '—'}
@@ -188,7 +204,7 @@ export default async function BotUsersPage({
                     className={styles.activityLink}
                     href={`/bot-users/${user.id}?${usageQuery({ from: filters.from, to: filters.to })}`}
                   >
-                    عرض النشاط
+                    {t('عرض النشاط')}
                   </Link>
                 </td>
               </tr>
@@ -196,13 +212,14 @@ export default async function BotUsersPage({
           </tbody>
         </table>
         {!result.items.length && (
-          <div className="empty-state">لا يوجد مستخدمون مطابقون للفلاتر.</div>
+          <div className="empty-state">{t('لا يوجد مستخدمون مطابقون للفلاتر.')}</div>
         )}
       </div>
       <UsagePagination {...result} filters={filters} />
       <p className={styles.footnote}>
-        الأوقات بتوقيت فلسطين. طلب الرابط يعني إرسال الرابط للمستخدم؛ لا يؤكد فتحه في المتصفح. طلب
-        الملف لا يؤكد تنزيله على الجهاز.
+        {t(
+          'الأوقات بتوقيت فلسطين. طلب الرابط يعني إرسال الرابط للمستخدم؛ لا يؤكد فتحه في المتصفح. طلب الملف لا يؤكد تنزيله على الجهاز.',
+        )}
       </p>
     </main>
   );

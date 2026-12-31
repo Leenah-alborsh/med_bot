@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Archive, ArchiveRestore, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 type Item = {
   id: string;
@@ -55,6 +56,7 @@ export function CatalogManager({
   courses?: Option[];
   sections?: Option[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [creating, setCreating] = useState(false);
@@ -148,10 +150,10 @@ export function CatalogManager({
       }
       form.reset();
       setSelectedContentCourseId('');
-      setMessage('تم الحفظ بنجاح.');
+      setMessage(t('تم الحفظ بنجاح.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر الحفظ.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر الحفظ.'));
     } finally {
       setCreating(false);
     }
@@ -171,53 +173,53 @@ export function CatalogManager({
         }),
       });
       setEditing(null);
-      setMessage('تم حفظ التعديلات.');
+      setMessage(t('تم حفظ التعديلات.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حفظ التعديلات.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر حفظ التعديلات.'));
     }
   }
   async function archive(id: string) {
-    if (!confirm('هل تريد أرشفة هذا العنصر؟')) return;
+    if (!confirm(t('هل تريد أرشفة هذا العنصر؟'))) return;
     try {
       await clientApi(`catalog/${kind.slice(0, -1)}/${id}/archive`, { method: 'POST' });
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذرت الأرشفة.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذرت الأرشفة.'));
     }
   }
   async function restore(id: string) {
     try {
       await clientApi(`catalog/${kind.slice(0, -1)}/${id}/restore`, { method: 'POST' });
-      setMessage('تمت استعادة العنصر.');
+      setMessage(t('تمت استعادة العنصر.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذرت الاستعادة.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذرت الاستعادة.'));
     }
   }
   async function remove(id: string) {
-    if (!confirm('سيُحذف هذا العنصر نهائيًا. هل أنت متأكد؟')) return;
+    if (!confirm(t('سيُحذف هذا العنصر نهائيًا. هل أنت متأكد؟'))) return;
     try {
       await clientApi(`catalog/${kind.slice(0, -1)}/${id}`, { method: 'DELETE' });
-      setMessage('تم حذف العنصر.');
+      setMessage(t('تم حذف العنصر.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حذف العنصر.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر حذف العنصر.'));
     }
   }
   return (
     <main className="page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">الهيكل الأكاديمي</p>
-          <h1>{labels[kind].title}</h1>
-          <p className="muted">إدارة مرتبة وآمنة للمسار الذي يظهر للطلاب.</p>
+          <p className="eyebrow">{t('الهيكل الأكاديمي')}</p>
+          <h1>{t(labels[kind].title)}</h1>
+          <p className="muted">{t('إدارة مرتبة وآمنة للمسار الذي يظهر للطلاب.')}</p>
         </div>
       </header>
       {kind !== 'years' && (
-        <section className="flow-filters" aria-label="فلاتر المسار الأكاديمي">
+        <section className="flow-filters" aria-label={t('فلاتر المسار الأكاديمي')}>
           <label>
-            السنة الدراسية
+            {t('السنة الدراسية')}
             <select
               value={filterYearId}
               onChange={(event) => {
@@ -227,7 +229,7 @@ export function CatalogManager({
                 setFilterSectionId('');
               }}
             >
-              <option value="">كل السنوات</option>
+              <option value="">{t('كل السنوات')}</option>
               {years.map((year) => (
                 <option key={year.id} value={year.id}>
                   {year.nameAr}
@@ -237,7 +239,7 @@ export function CatalogManager({
           </label>
           {(kind === 'courses' || kind === 'sections' || kind === 'content-types') && (
             <label>
-              الفصل الدراسي
+              {t('الفصل الدراسي')}
               <select
                 value={filterSemesterId}
                 onChange={(event) => {
@@ -246,7 +248,7 @@ export function CatalogManager({
                   setFilterSectionId('');
                 }}
               >
-                <option value="">كل الفصول</option>
+                <option value="">{t('كل الفصول')}</option>
                 {visibleSemesters.map((semester) => (
                   <option key={semester.id} value={semester.id}>
                     {semester.nameAr}
@@ -257,7 +259,7 @@ export function CatalogManager({
           )}
           {(kind === 'sections' || kind === 'content-types') && (
             <label>
-              المادة
+              {t('المادة')}
               <select
                 value={filterCourseId}
                 onChange={(event) => {
@@ -265,7 +267,7 @@ export function CatalogManager({
                   setFilterSectionId('');
                 }}
               >
-                <option value="">كل المواد</option>
+                <option value="">{t('كل المواد')}</option>
                 {visibleCourses.map((course) => (
                   <option key={course.id} value={course.id}>
                     {course.nameAr}
@@ -276,12 +278,12 @@ export function CatalogManager({
           )}
           {kind === 'content-types' && (
             <label>
-              القسم
+              {t('القسم')}
               <select
                 value={filterSectionId}
                 onChange={(event) => setFilterSectionId(event.target.value)}
               >
-                <option value="">كل الأقسام</option>
+                <option value="">{t('كل الأقسام')}</option>
                 {visibleSections.map((section) => (
                   <option key={section.id} value={section.id}>
                     {section.nameAr}
@@ -297,13 +299,13 @@ export function CatalogManager({
           <table>
             <thead>
               <tr>
-                <th>الاسم</th>
-                <th>الاسم بالإنجليزية</th>
-                <th>الترتيب</th>
-                <th>الحالة</th>
-                {kind === 'courses' && <th>مسار الأقسام</th>}
+                <th>{t('الاسم')}</th>
+                <th>{t('الاسم بالإنجليزية')}</th>
+                <th>{t('الترتيب')}</th>
+                <th>{t('الحالة')}</th>
+                {kind === 'courses' && <th>{t('مسار الأقسام')}</th>}
                 <th>
-                  <span className="sr-only">الإجراءات</span>
+                  <span className="sr-only">{t('الإجراءات')}</span>
                 </th>
               </tr>
             </thead>
@@ -319,24 +321,26 @@ export function CatalogManager({
                     <td>{item.displayOrder}</td>
                     <td>
                       <span className="badge" data-state={item.isActive ? 'active' : 'inactive'}>
-                        {item.isActive ? 'نشط' : 'مؤرشف'}
+                        {item.isActive ? t('نشط') : t('مؤرشف')}
                       </span>
                     </td>
-                    {kind === 'courses' && <td>{item.hasSections ? 'مع أقسام' : 'بدون أقسام'}</td>}
+                    {kind === 'courses' && (
+                      <td>{item.hasSections ? t('مع أقسام') : t('بدون أقسام')}</td>
+                    )}
                     <td>
                       <div className="row-actions action-cluster">
                         <button
                           className="icon-button"
-                          title="تعديل"
-                          aria-label="تعديل"
+                          title={t('تعديل')}
+                          aria-label={t('تعديل')}
                           onClick={() => setEditing(item)}
                         >
                           <Pencil size={17} />
                         </button>
                         <button
                           className="icon-button archive"
-                          title="أرشفة"
-                          aria-label="أرشفة"
+                          title={t('أرشفة')}
+                          aria-label={t('أرشفة')}
                           onClick={() => void archive(item.id)}
                           disabled={!item.isActive}
                         >
@@ -344,8 +348,8 @@ export function CatalogManager({
                         </button>
                         <button
                           className="icon-button danger"
-                          title={item.isActive ? 'أرشف العنصر أولًا' : 'حذف نهائي'}
-                          aria-label="حذف نهائي"
+                          title={item.isActive ? t('أرشف العنصر أولًا') : t('حذف نهائي')}
+                          aria-label={t('حذف نهائي')}
                           onClick={() => void remove(item.id)}
                           disabled={item.isActive}
                         >
@@ -358,12 +362,12 @@ export function CatalogManager({
             </tbody>
           </table>
           {!filteredItems.some((item) => item.isActive) && (
-            <div className="empty-state">لا توجد عناصر نشطة حتى الآن.</div>
+            <div className="empty-state">{t('لا توجد عناصر نشطة حتى الآن.')}</div>
           )}
           {filteredItems.some((item) => !item.isActive) && (
             <details className="archive-drawer">
               <summary>
-                <Archive size={17} /> المؤرشفة{' '}
+                <Archive size={17} /> {t('المؤرشفة')}{' '}
                 <span>{filteredItems.filter((item) => !item.isActive).length}</span>
               </summary>
               <div className="archive-list">
@@ -378,14 +382,14 @@ export function CatalogManager({
                       <div className="row-actions">
                         <button
                           className="icon-button success"
-                          title="استعادة"
+                          title={t('استعادة')}
                           onClick={() => void restore(item.id)}
                         >
                           <ArchiveRestore size={17} />
                         </button>
                         <button
                           className="icon-button danger"
-                          title="حذف نهائي"
+                          title={t('حذف نهائي')}
                           onClick={() => void remove(item.id)}
                         >
                           <Trash2 size={17} />
@@ -401,26 +405,28 @@ export function CatalogManager({
           <form className="editor-panel form edit-panel" onSubmit={saveEdit}>
             <div className="section-title">
               <Pencil size={18} />
-              <h2>تعديل {labels[kind].singular}</h2>
+              <h2>
+                {t('تعديل')} {t(labels[kind].singular)}
+              </h2>
               <button
                 className="icon-button dismiss"
                 type="button"
-                title="إلغاء"
+                title={t('إلغاء')}
                 onClick={() => setEditing(null)}
               >
                 <X size={17} />
               </button>
             </div>
             <label>
-              الاسم بالعربية
+              {t('الاسم بالعربية')}
               <input name="nameAr" defaultValue={editing.nameAr} required />
             </label>
             <label>
-              الاسم بالإنجليزية
+              {t('الاسم بالإنجليزية')}
               <input name="nameEn" defaultValue={editing.nameEn} dir="ltr" required />
             </label>
             <label>
-              ترتيب العرض
+              {t('ترتيب العرض')}
               <input
                 name="displayOrder"
                 type="number"
@@ -436,15 +442,15 @@ export function CatalogManager({
                   type="checkbox"
                   defaultChecked={editing.hasSections ?? true}
                 />
-                المادة تحتوي على أقسام
+                {t('المادة تحتوي على أقسام')}
               </label>
             )}
             <div className="form-actions">
               <button className="primary" type="submit">
-                <Save size={17} /> حفظ التعديلات
+                <Save size={17} /> {t('حفظ التعديلات')}
               </button>
               <button type="button" onClick={() => setEditing(null)}>
-                إلغاء
+                {t('إلغاء')}
               </button>
             </div>
           </form>
@@ -452,17 +458,19 @@ export function CatalogManager({
         <form className="editor-panel form" onSubmit={submit}>
           <div className="section-title">
             <Plus size={18} />
-            <h2>إضافة {labels[kind].singular}</h2>
+            <h2>
+              {t('إضافة')} {t(labels[kind].singular)}
+            </h2>
           </div>
           {kind === 'courses' && (
             <label>
-              السنة الدراسية
+              {t('السنة الدراسية')}
               <select
                 value={selectedYearId}
                 onChange={(event) => setSelectedYearId(event.target.value)}
                 required
               >
-                <option value="">اختر السنة</option>
+                <option value="">{t('اختر السنة')}</option>
                 {years.map((year) => (
                   <option key={year.id} value={year.id}>
                     {year.nameAr}
@@ -474,13 +482,13 @@ export function CatalogManager({
           {kind === 'content-types' && (
             <>
               <label>
-                المادة
+                {t('المادة')}
                 <select
                   value={selectedContentCourseId}
                   onChange={(event) => setSelectedContentCourseId(event.target.value)}
                   required
                 >
-                  <option value="">اختر المادة</option>
+                  <option value="">{t('اختر المادة')}</option>
                   {courses.map((course) => (
                     <option key={course.id} value={course.id}>
                       {course.nameAr}
@@ -492,10 +500,10 @@ export function CatalogManager({
                 <input type="hidden" name="sectionId" value={selectedContentCourseSectionId} />
               ) : (
                 <label>
-                  القسم
+                  {t('القسم')}
                   <select name="sectionId" required disabled={!selectedContentCourseId}>
                     <option value="">
-                      {selectedContentCourseId ? 'اختر القسم' : 'اختر المادة أولًا'}
+                      {selectedContentCourseId ? t('اختر القسم') : t('اختر المادة أولًا')}
                     </option>
                     {selectedContentCourseSections.map((section) => (
                       <option key={section.id} value={section.id}>
@@ -510,13 +518,13 @@ export function CatalogManager({
           {kind !== 'years' && kind !== 'content-types' && (
             <label>
               {kind === 'courses'
-                ? 'الفصل الدراسي'
+                ? t('الفصل الدراسي')
                 : kind === 'sections'
-                  ? 'المادة'
-                  : 'السنة الدراسية'}
+                  ? t('المادة')
+                  : t('السنة الدراسية')}
               <select name={parentKey} required disabled={kind === 'courses' && !selectedYearId}>
                 <option value="">
-                  {kind === 'courses' && !selectedYearId ? 'اختر السنة أولًا' : 'اختر'}
+                  {kind === 'courses' && !selectedYearId ? t('اختر السنة أولًا') : t('اختر')}
                 </option>
                 {visibleParents.map((parent) => (
                   <option key={parent.id} value={parent.id}>
@@ -528,26 +536,26 @@ export function CatalogManager({
           )}
           {kind === 'years' && (
             <label>
-              رقم السنة
+              {t('رقم السنة')}
               <input name="number" type="number" min="1" required />
             </label>
           )}
           <label>
-            الاسم بالعربية
+            {t('الاسم بالعربية')}
             <input name="nameAr" required />
           </label>
           <label>
-            الاسم بالإنجليزية
+            {t('الاسم بالإنجليزية')}
             <input name="nameEn" dir="ltr" required />
           </label>
           <label>
-            ترتيب العرض
+            {t('ترتيب العرض')}
             <input name="displayOrder" type="number" min="0" required />
           </label>
           {kind === 'courses' && (
             <label className="checkbox-label">
               <input name="hasSections" type="checkbox" defaultChecked />
-              المادة تحتوي على أقسام
+              {t('المادة تحتوي على أقسام')}
             </label>
           )}
           {message && (
@@ -557,7 +565,7 @@ export function CatalogManager({
           )}
           <button className="primary" type="submit" disabled={creating}>
             <Plus size={17} />
-            {creating ? 'جارٍ الحفظ...' : 'حفظ'}
+            {creating ? t('جارٍ الحفظ...') : t('حفظ')}
           </button>
         </form>
       </section>

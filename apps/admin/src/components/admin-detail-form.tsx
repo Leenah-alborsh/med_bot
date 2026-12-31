@@ -4,6 +4,7 @@ import { Copy, KeyRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { clientApi } from '../lib/client-api';
+import { useT } from './language-provider';
 
 interface Admin {
   id: string;
@@ -36,6 +37,7 @@ export function AdminDetailForm({
   courses: ScopeOption[];
   currentAdminId: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [invitation, setInvitation] = useState<{ link: string; expiresAt: string } | null>(null);
@@ -45,10 +47,10 @@ export function AdminDetailForm({
     setMessage('');
     try {
       await clientApi(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
-      setMessage('تم حفظ التغييرات.');
+      setMessage(t('تم حفظ التغييرات.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر إتمام الطلب.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر إتمام الطلب.'));
     }
   };
 
@@ -64,10 +66,10 @@ export function AdminDetailForm({
           displayNameEn: data.get('displayNameEn'),
         }),
       });
-      setMessage('تم تحديث بيانات الحساب.');
+      setMessage(t('تم تحديث بيانات الحساب.'));
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر التحديث.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر التحديث.'));
     }
   }
   async function assignRoles(event: FormEvent<HTMLFormElement>) {
@@ -97,7 +99,7 @@ export function AdminDetailForm({
       });
       setCopied(false);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر إصدار الدعوة.');
+      setMessage(error instanceof Error ? t(error.message) : t('تعذر إصدار الدعوة.'));
     }
   }
   async function copyInvitation() {
@@ -109,25 +111,25 @@ export function AdminDetailForm({
   return (
     <div className="stack">
       <form className="form form-grid" onSubmit={update}>
-        <h2>بيانات الحساب</h2>
+        <h2>{t('بيانات الحساب')}</h2>
         <label>
-          البريد الإلكتروني
+          {t('البريد الإلكتروني')}
           <input name="email" type="email" defaultValue={admin.email} required />
         </label>
         <label>
-          الاسم بالعربية
+          {t('الاسم بالعربية')}
           <input name="displayNameAr" defaultValue={admin.displayNameAr} required />
         </label>
         <label>
-          الاسم بالإنجليزية
+          {t('الاسم بالإنجليزية')}
           <input name="displayNameEn" defaultValue={admin.displayNameEn} dir="ltr" required />
         </label>
         <button className="primary" type="submit">
-          حفظ البيانات
+          {t('حفظ البيانات')}
         </button>
       </form>
       <form className="form" onSubmit={assignRoles}>
-        <h2>الأدوار والصلاحيات</h2>
+        <h2>{t('الأدوار والصلاحيات')}</h2>
         {roles.map((role) => (
           <label className="check" key={role.id}>
             <input
@@ -139,16 +141,17 @@ export function AdminDetailForm({
             {role.nameAr}
           </label>
         ))}
-        <button type="submit">حفظ الأدوار</button>
+        <button type="submit">{t('حفظ الأدوار')}</button>
       </form>
       <form className="form scope-editor" onSubmit={assignScopes}>
-        <h2>نطاق البيانات</h2>
+        <h2>{t('نطاق البيانات')}</h2>
         <p className="muted">
-          عدم اختيار أي نطاق يعني أن المشرف يرى كل البيانات التي يسمح بها دوره. اختر سنوات أو مواد
-          لتقييد ما يظهر له.
+          {t(
+            'عدم اختيار أي نطاق يعني أن المشرف يرى كل البيانات التي يسمح بها دوره. اختر سنوات أو مواد لتقييد ما يظهر له.',
+          )}
         </p>
         <fieldset>
-          <legend>السنوات المسموحة</legend>
+          <legend>{t('السنوات المسموحة')}</legend>
           <div className="scope-options">
             {years.map((year) => (
               <label className="check" key={year.id}>
@@ -164,7 +167,7 @@ export function AdminDetailForm({
           </div>
         </fieldset>
         <fieldset>
-          <legend>المواد المسموحة</legend>
+          <legend>{t('المواد المسموحة')}</legend>
           <div className="scope-options">
             {courses.map((course) => (
               <label className="check" key={course.id}>
@@ -179,14 +182,14 @@ export function AdminDetailForm({
             ))}
           </div>
         </fieldset>
-        <button type="submit">حفظ نطاق البيانات</button>
+        <button type="submit">{t('حفظ نطاق البيانات')}</button>
       </form>
       <section className="account-actions">
-        <h2>الدخول والحساب</h2>
+        <h2>{t('الدخول والحساب')}</h2>
         <p className="muted">
           {admin.status === 'PENDING'
-            ? 'هذا الحساب بانتظار اختيار كلمة المرور.'
-            : 'يمكنك إلغاء الجلسات أو إصدار رابط إعداد جديد عند الحاجة.'}
+            ? t('هذا الحساب بانتظار اختيار كلمة المرور.')
+            : t('يمكنك إلغاء الجلسات أو إصدار رابط إعداد جديد عند الحاجة.')}
         </p>
         <div className="actions">
           {admin.id !== currentAdminId && (
@@ -197,28 +200,29 @@ export function AdminDetailForm({
                 run(`admins/${admin.id}/status`, { active: admin.status === 'DISABLED' })
               }
             >
-              {admin.status === 'DISABLED' ? 'إعادة التفعيل' : 'تعطيل الحساب'}
+              {admin.status === 'DISABLED' ? t('إعادة التفعيل') : t('تعطيل الحساب')}
             </button>
           )}
           <button type="button" onClick={() => run(`admins/${admin.id}/revoke-sessions`)}>
-            تسجيل الخروج من كل الأجهزة
+            {t('تسجيل الخروج من كل الأجهزة')}
           </button>
           <button type="button" onClick={regenerate}>
-            <KeyRound size={17} /> إصدار رابط دعوة جديد
+            <KeyRound size={17} /> {t('إصدار رابط دعوة جديد')}
           </button>
         </div>
         {invitation && (
           <div className="invitation-panel">
-            <strong>رابط إعداد كلمة المرور</strong>
+            <strong>{t('رابط إعداد كلمة المرور')}</strong>
             <div className="invitation-link">
               <input readOnly dir="ltr" value={invitation.link} />
               <button type="button" onClick={copyInvitation}>
                 <Copy size={17} />
-                {copied ? 'تم النسخ' : 'نسخ الرابط'}
+                {copied ? t('تم النسخ') : t('نسخ الرابط')}
               </button>
             </div>
             <small>
-              ينتهي في {new Date(invitation.expiresAt).toLocaleString('ar')} ويلغي أي رابط سابق.
+              {t('ينتهي في')} {new Date(invitation.expiresAt).toLocaleString(t.locale)}{' '}
+              {t('ويلغي أي رابط سابق.')}
             </small>
           </div>
         )}

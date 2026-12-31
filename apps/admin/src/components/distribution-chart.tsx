@@ -3,11 +3,12 @@
 import { useId, useState } from 'react';
 import { BarChart3, ChartPie } from 'lucide-react';
 import { chartSegments, type ChartItem } from '../lib/chart-data';
+import { useT } from './language-provider';
 
 export function DistributionChart({
   title,
   items,
-  unit = 'طالب',
+  unit: unitLabel,
   allowDonut = true,
 }: {
   title: string;
@@ -15,20 +16,22 @@ export function DistributionChart({
   unit?: string;
   allowDonut?: boolean;
 }) {
+  const t = useT();
+  const unit = unitLabel ?? t('طالب');
   const id = useId();
   const [mode, setMode] = useState<'bars' | 'donut'>('bars');
   const { total, segments, gradient } = chartSegments(items);
-  const number = new Intl.NumberFormat('ar');
+  const number = new Intl.NumberFormat(t.locale);
   return (
     <section className="analytics-section" aria-labelledby={id}>
       <header className="analytics-heading">
         <h2 id={id}>{title}</h2>
         {allowDonut && (
-          <div className="chart-mode" role="group" aria-label={`طريقة عرض ${title}`}>
+          <div className="chart-mode" role="group" aria-label={t('طريقة عرض {0}', [title])}>
             <button
               type="button"
-              title="مخطط أعمدة"
-              aria-label="مخطط أعمدة"
+              title={t('مخطط أعمدة')}
+              aria-label={t('مخطط أعمدة')}
               aria-pressed={mode === 'bars'}
               onClick={() => setMode('bars')}
             >
@@ -36,8 +39,8 @@ export function DistributionChart({
             </button>
             <button
               type="button"
-              title="مخطط دائري"
-              aria-label="مخطط دائري"
+              title={t('مخطط دائري')}
+              aria-label={t('مخطط دائري')}
               aria-pressed={mode === 'donut'}
               onClick={() => setMode('donut')}
             >
@@ -49,7 +52,7 @@ export function DistributionChart({
       {!total ? (
         <div className="chart-empty">
           <BarChart3 size={32} />
-          <p>لا توجد بيانات بعد</p>
+          <p>{t('لا توجد بيانات بعد')}</p>
         </div>
       ) : (
         <div className={`distribution distribution-${mode}`}>
@@ -65,7 +68,12 @@ export function DistributionChart({
             {segments.map((item) => (
               <li
                 key={item.id}
-                title={`${item.label}: ${number.format(item.value)} ${unit} (${number.format(Math.round(item.share))}٪)`}
+                title={t('{0}: {1} {2} ({3}٪)', [
+                  item.label,
+                  number.format(item.value),
+                  unit,
+                  number.format(Math.round(item.share)),
+                ])}
               >
                 <div className="chart-row-heading">
                   <span>
@@ -75,7 +83,7 @@ export function DistributionChart({
                   <strong>
                     {number.format(item.value)}
                     <small>
-                      {mode === 'donut' ? `${number.format(Math.round(item.share))}٪` : unit}
+                      {mode === 'donut' ? t('{0}٪', [number.format(Math.round(item.share))]) : unit}
                     </small>
                   </strong>
                 </div>

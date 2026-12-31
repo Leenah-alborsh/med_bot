@@ -19,67 +19,69 @@ import { getCurrentAdmin, hasPermission } from '../../src/lib/server-api';
 import { LogoutButton } from '../../src/components/logout-button';
 import { ActiveNavLink } from '../../src/components/active-nav-link';
 import { DashboardShell } from '../../src/components/dashboard-shell';
+import { getT } from '../../src/lib/i18n-server';
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const t = await getT();
   const admin = await getCurrentAdmin();
   const nav = [
     {
       href: '/contributions',
-      label: 'مساهمات المشرفين',
+      label: t('مساهمات المشرفين'),
       icon: BarChart3,
       show: admin.roleKeys.includes('super-admin'),
     },
     {
       href: '/bot-users',
-      label: 'مستخدمو البوت',
+      label: t('مستخدمو البوت'),
       icon: Users,
       show: admin.roleKeys.includes('super-admin'),
     },
     {
       href: '/dashboard',
-      label: 'الرئيسية',
+      label: t('الرئيسية'),
       icon: LayoutDashboard,
       show: true,
     },
     {
       href: '/years',
-      label: 'السنوات الدراسية',
+      label: t('السنوات الدراسية'),
       icon: GraduationCap,
       show: hasPermission(admin, 'catalog.read'),
     },
     {
       href: '/semesters',
-      label: 'الفصول',
+      label: t('الفصول'),
       icon: CalendarRange,
       show: hasPermission(admin, 'catalog.read'),
     },
     {
       href: '/courses',
-      label: 'المواد',
+      label: t('المواد'),
       icon: BookOpen,
       show: hasPermission(admin, 'catalog.read'),
     },
     {
       href: '/sections',
-      label: 'الأقسام',
+      label: t('الأقسام'),
       icon: Boxes,
       show: hasPermission(admin, 'catalog.read'),
     },
     {
       href: '/content-types',
-      label: 'أنواع المحتوى',
+      label: t('أنواع المحتوى'),
       icon: Tags,
       show: hasPermission(admin, 'catalog.read'),
     },
     {
       href: '/content',
-      label: 'المحتوى والملفات',
+      label: t('المحتوى والملفات'),
       icon: ClipboardList,
       show: hasPermission(admin, 'content.read'),
     },
     {
       href: '/telegram-inbox',
-      label: 'الملفات الواردة',
+      label: t('الملفات الواردة'),
       icon: Inbox,
       show:
         hasPermission(admin, 'content.read') &&
@@ -87,45 +89,45 @@ export default async function ProtectedLayout({ children }: { children: React.Re
     },
     {
       href: '/uploads',
-      label: 'رفع الملفات',
+      label: t('رفع الملفات'),
       icon: UploadCloud,
       show: hasPermission(admin, 'content.update'),
     },
     {
       href: '/admins',
-      label: 'المشرفون',
+      label: t('المشرفون'),
       icon: ShieldCheck,
       show: hasPermission(admin, 'admins.read'),
     },
     {
       href: '/bot-management',
-      label: 'البوت والإعلانات',
+      label: t('البوت والإعلانات'),
       icon: Megaphone,
       show: hasPermission(admin, 'bots.read'),
     },
     {
       href: '/reports',
-      label: 'بلاغات الملفات',
+      label: t('بلاغات الملفات'),
       icon: FileWarning,
       show: hasPermission(admin, 'broken-file-reports.read'),
     },
     {
       href: '/usage',
-      label: 'تحليل الاستخدام',
+      label: t('تحليل الاستخدام'),
       icon: BarChart3,
       show: hasPermission(admin, 'content.usage-analytics.read'),
     },
     {
       href: '/audit',
-      label: 'سجل العمليات',
+      label: t('سجل العمليات'),
       icon: ScrollText,
       show: hasPermission(admin, 'audit.read'),
     },
   ];
   const groups = [
-    { label: 'نظرة عامة', paths: ['/dashboard', '/bot-users', '/usage'] },
+    { label: t('نظرة عامة'), paths: ['/dashboard', '/bot-users', '/usage'] },
     {
-      label: 'المكتبة التعليمية',
+      label: t('المكتبة التعليمية'),
       paths: [
         '/years',
         '/semesters',
@@ -138,7 +140,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
       ],
     },
     {
-      label: 'الإدارة والمتابعة',
+      label: t('الإدارة والمتابعة'),
       paths: ['/bot-management', '/reports', '/admins', '/contributions', '/audit'],
     },
   ];
