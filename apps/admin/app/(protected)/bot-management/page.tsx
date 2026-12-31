@@ -6,11 +6,13 @@ import {
   serverApi,
   ServerApiError,
 } from '../../../src/lib/server-api';
+import type { ContactInfo } from '../../../src/components/contact-settings';
 import { getT } from '../../../src/lib/i18n-server';
 
 type Data = {
   welcomeMessage: string;
   hasWelcomePhoto: boolean;
+  contact?: ContactInfo;
   years: Array<{ id: string; nameAr: string }>;
   recent: Array<{
     id: string;
@@ -53,6 +55,7 @@ export default async function BotManagementPage() {
       initial={initial}
       canManageBot={hasPermission(admin, 'bots.manage')}
       canSendAnnouncements={hasPermission(admin, 'announcements.send')}
+      canEditContact={admin.roleKeys.includes('super-admin') && hasPermission(admin, 'bots.manage')}
     />
   );
 }

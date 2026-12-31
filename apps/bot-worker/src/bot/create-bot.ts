@@ -2,6 +2,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PrismaClient } from '@medical/database';
 import { Bot, InlineKeyboard, InputFile, type Context } from 'grammy';
+import { CONTACT_TEXT, contactReply, readContactInfo } from './contact.js';
 import { recordBotUsage } from './usage.js';
 import {
   BACK_TEXT,
@@ -109,7 +110,14 @@ export function createMedicalBot({ token, prisma, apiRoot, allowLocalFiles = tru
       prisma,
       membership.id,
       ctx.update.update_id,
-      action ?? (text === HOME_TEXT ? 'HOME' : text === BACK_TEXT ? 'BACK' : 'INTERACTION'),
+      action ??
+        (text === HOME_TEXT
+          ? 'HOME'
+          : text === BACK_TEXT
+            ? 'BACK'
+            : text === CONTACT_TEXT
+              ? 'CONTACT'
+              : 'INTERACTION'),
     );
     return { student, membership };
   };
@@ -235,10 +243,20 @@ export function createMedicalBot({ token, prisma, apiRoot, allowLocalFiles = tru
     }
   };
 
+  const contactInfo = async () => {
+    const settings = await prisma.bot.findUnique({
+      where: { key: 'medical-main' },
+      select: { contactInfo: true },
+    });
+    return readContactInfo(settings?.contactInfo);
+  };
+
+  const homeKeyboard = async () => stageKeyboard((await contactInfo()) ? CONTACT_TEXT : undefined);
+
   const showMenu = async (ctx: Context, membership: Membership, prefix?: string) => {
     const level = membership.navigationLevel as NavigationLevel;
     const options = await optionsFor(membership);
-    const keyboard = level === 'STAGE' ? stageKeyboard() : navigationKeyboard(options);
+    const keyboard = level === 'STAGE' ? await homeKeyboard() : navigationKeyboard(options);
     const prompt = promptFor(level, options.length > 0);
     await ctx.reply(
       prefix
@@ -301,13 +319,15 @@ ${prompt}`
     const fresh = await reset(membership.id);
     const settings = await prisma.bot.findUnique({
       where: { key: 'medical-main' },
-      select: { welcomeMessage: true, welcomePhotoFileId: true },
+      select: { welcomeMessage: true, welcomePhotoFileId: true, contactInfo: true },
     });
     const welcomeMessage = settings?.welcomeMessage?.trim() || 'أهلًا بك في Medical Students Hub.';
     if (settings?.welcomePhotoFileId) {
       await ctx.replyWithPhoto(settings.welcomePhotoFileId, {
         caption: `${welcomeMessage}\n\nاختر المرحلة:`,
-        reply_markup: stageKeyboard(),
+        reply_markup: stageKeyboard(
+          readContactInfo(settings.contactInfo) ? CONTACT_TEXT : undefined,
+        ),
       });
       return;
     }
@@ -319,11 +339,27 @@ ${prompt}`
     await goHome(ctx, membership.id);
   });
 
+  const showContact = async (ctx: Context, membership: Membership) => {
+    const info = await contactInfo();
+    if (!info) return showMenu(ctx, membership, 'وسائل التواصل غير متاحة حالياً.');
+    const { text, keyboard } = contactReply(info);
+    await ctx.reply(text, {
+      reply_markup: keyboard,
+      link_preview_options: { is_disabled: true },
+    });
+  };
+
+  bot.command('contact', async (ctx) => {
+    const { membership } = await identify(ctx, 'CONTACT');
+    await showContact(ctx, membership);
+  });
+
   bot.on('message:text', async (ctx) => {
     const text = ctx.message.text.trim();
     const { student, membership } = await identify(ctx);
     if (text === HOME_TEXT) return goHome(ctx, membership.id);
     if (text === BACK_TEXT) return goBack(ctx, membership);
+    if (text === CONTACT_TEXT) return showContact(ctx, membership);
 
     const options = await optionsFor(membership);
     const selected = resolveVisibleOption(text, options);

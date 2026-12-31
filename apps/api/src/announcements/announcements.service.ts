@@ -1,9 +1,17 @@
-import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  OnModuleInit,
+} from '@nestjs/common';
+import { SUPER_ADMIN_ROLE_KEY } from '@medical/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TelegramWebhookService } from '../telegram/telegram-webhook.service.js';
 import type { AuthenticatedAdmin, RequestMetadata } from '../auth/auth.types.js';
 import { AuditService } from '../audit/audit.service.js';
-import type { AnnouncementInput, WelcomeInput } from './announcements.schemas.js';
+import { normalizeContact, savedContact } from './contact-info.js';
+import type { AnnouncementInput, ContactInput, WelcomeInput } from './announcements.schemas.js';
 
 @Injectable()
 export class AnnouncementsService implements OnModuleInit {
@@ -48,6 +56,7 @@ export class AnnouncementsService implements OnModuleInit {
     return {
       welcomeMessage: bot.welcomeMessage ?? 'أهلًا بك في Medical Students Hub.',
       hasWelcomePhoto: Boolean(bot.welcomePhotoFileId),
+      contact: savedContact(bot.contactInfo),
       years,
       recent: recent.map(({ photoFileId, ...item }) => ({
         ...item,
@@ -88,6 +97,23 @@ export class AnnouncementsService implements OnModuleInit {
       welcomeMessage: updated.welcomeMessage,
       hasWelcomePhoto: Boolean(updated.welcomePhotoFileId),
     };
+  }
+
+  async updateContact(input: ContactInput, actor: AuthenticatedAdmin, metadata: RequestMetadata) {
+    if (!actor.roleKeys.includes(SUPER_ADMIN_ROLE_KEY))
+      throw new ForbiddenException('تعديل وسائل التواصل متاح للسوبر أدمن فقط.');
+    const contact = normalizeContact(input);
+    const bot = await this.mainBot();
+    await this.prisma.bot.update({ where: { id: bot.id }, data: { contactInfo: contact } });
+    await this.audit.record({
+      actorId: actor.id,
+      actionKey: 'bot.contact.updated',
+      entityType: 'Bot',
+      entityId: bot.id,
+      after: { methods: contact.methods.map(({ type }) => type) },
+      metadata,
+    });
+    return contact;
   }
 
   async updateProfilePhoto(

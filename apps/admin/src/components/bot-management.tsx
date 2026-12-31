@@ -4,11 +4,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ANNOUNCEMENT_PHOTO_TYPES, preparePhoto } from '../lib/announcement-photo';
 import { clientApi } from '../lib/client-api';
+import { ContactSettings, type ContactInfo } from './contact-settings';
 import { useT } from './language-provider';
 
 type Data = {
   welcomeMessage: string;
   hasWelcomePhoto: boolean;
+  contact?: ContactInfo;
   years: Array<{ id: string; nameAr: string }>;
   recent: Array<{
     id: string;
@@ -32,10 +34,12 @@ export function BotManagement({
   initial,
   canManageBot,
   canSendAnnouncements,
+  canEditContact,
 }: {
   initial: Data;
   canManageBot: boolean;
   canSendAnnouncements: boolean;
+  canEditContact: boolean;
 }) {
   const t = useT();
   const router = useRouter();
@@ -247,6 +251,9 @@ export function BotManagement({
               {t('إرسال الإعلان')}
             </button>
           </form>
+        )}
+        {canEditContact && (
+          <ContactSettings initial={initial.contact ?? { message: '', methods: [] }} />
         )}
       </section>
       <section className="table-wrap">

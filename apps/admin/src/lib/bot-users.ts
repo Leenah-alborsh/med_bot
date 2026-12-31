@@ -6,6 +6,7 @@ export const usageLabels: Record<string, string> = {
   HOME: 'الرئيسية',
   BACK: 'رجوع',
   INTERACTION: 'تفاعل مع القائمة',
+  CONTACT: 'فتح وسائل التواصل',
   REPORT: 'الإبلاغ عن ملف',
   VIEW: 'عرض نص',
   OPEN_LINK: 'طلب رابط',

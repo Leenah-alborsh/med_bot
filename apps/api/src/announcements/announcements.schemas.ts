@@ -20,5 +20,18 @@ export const announcementSchema = z.object({
     .preprocess((value) => value === true || value === 'true' || value === 'on', z.boolean())
     .default(false),
 });
+export const contactSchema = z.object({
+  message: z.string().trim().max(500).default(''),
+  methods: z
+    .array(
+      z.object({
+        type: z.enum(['phone', 'whatsapp', 'telegram', 'email', 'link']),
+        value: z.string().trim().max(300),
+        label: z.string().trim().max(40).optional(),
+      }),
+    )
+    .max(8),
+});
+export type ContactInput = z.infer<typeof contactSchema>;
 export type WelcomeInput = z.infer<typeof welcomeSchema>;
 export type AnnouncementInput = z.infer<typeof announcementSchema>;

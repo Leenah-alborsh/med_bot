@@ -2070,3 +2070,13 @@ tbody tr {
   flex: 0 0 18px;
   margin: 0;
 }
+
+/* Contact options */
+.contact-row {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+.contact-row > .icon-button {
+  justify-self: end;
+}

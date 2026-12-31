@@ -82,6 +82,7 @@ model Bot {
   telegramUsername   String?
   welcomeMessage     String?
   welcomePhotoFileId String?
+  contactInfo        Json?
   tokenReference     String?
   groupType          BotGroupType
   status             BotStatus              @default(DRAFT)

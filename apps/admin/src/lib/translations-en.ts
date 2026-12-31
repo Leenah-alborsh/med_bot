@@ -339,6 +339,35 @@ export const en: Record<string, string> = {
   'معاينة صورة الإعلان': 'Announcement photo preview',
   'إزالة الصورة': 'Remove photo',
   'مع صورة': 'With photo',
+  'فتح وسائل التواصل': 'Opened contact options',
+  'رقم هاتف': 'Phone number',
+  واتساب: 'WhatsApp',
+  تيليجرام: 'Telegram',
+  'بريد إلكتروني': 'Email address',
+  'تواصل معنا': 'Contact us',
+  'حدد كيف يتواصل الطلاب معكم. يظهر زر «تواصل معنا» في البوت عند إضافة وسيلة واحدة على الأقل.':
+    'Choose how students reach you. The contact button appears in the bot once at least one option is added.',
+  'رسالة قبل وسائل التواصل (اختياري)': 'Message above the contact options (optional)',
+  'يمكنك التواصل معنا عبر:': 'You can contact us through:',
+  'وسيلة {0}': 'Option {0}',
+  'حذف وسيلة {0}': 'Delete option {0}',
+  'الرقم أو الحساب أو الرابط': 'Number, account or link',
+  'الاسم الظاهر (اختياري)': 'Display name (optional)',
+  'إضافة وسيلة تواصل': 'Add a contact option',
+  'حفظ وسائل التواصل': 'Save contact options',
+  'تم حفظ وسائل التواصل، وسيظهر الزر للطلاب في القائمة الرئيسية للبوت.':
+    'Contact options saved. Students will see the button in the bot main menu.',
+  'تم الحفظ. لن يظهر زر التواصل في البوت لعدم وجود وسائل تواصل.':
+    'Saved. The contact button will not appear in the bot because there are no contact options.',
+  'تعذر حفظ وسائل التواصل.': 'The contact options could not be saved.',
+  'تعديل وسائل التواصل متاح للسوبر أدمن فقط.': 'Only a super admin can edit the contact options.',
+  'رقم الهاتف غير صحيح.': 'The phone number is not valid.',
+  'رقم واتساب غير صحيح. اكتبه مع مقدمة الدولة، مثل 970599123456.':
+    'The WhatsApp number is not valid. Include the country code, for example 970599123456.',
+  'اسم مستخدم تيليجرام غير صحيح. اكتبه مثل @username.':
+    'The Telegram username is not valid. Write it like @username.',
+  'البريد الإلكتروني غير صحيح.': 'The email address is not valid.',
+  'الرابط غير صحيح.': 'The link is not valid.',
   'سيتم إرسال الإعلان مع الصورة إلى {0}. هل تريد المتابعة؟':
     'The announcement and its photo will be sent to {0}. Do you want to continue?',
   'يجب أن تكون صورة الإعلان بصيغة JPG أو PNG أو WEBP.':

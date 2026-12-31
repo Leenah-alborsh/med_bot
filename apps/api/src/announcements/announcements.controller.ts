@@ -22,8 +22,10 @@ import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AnnouncementsService } from './announcements.service.js';
 import {
   announcementSchema,
+  contactSchema,
   welcomeSchema,
   type AnnouncementInput,
+  type ContactInput,
   type WelcomeInput,
 } from './announcements.schemas.js';
 
@@ -62,6 +64,17 @@ export class AnnouncementsController {
     @Req() request: Request,
   ) {
     return this.announcements.updateWelcome(input, photo, actor, metadata(request));
+  }
+
+  @Post('contact')
+  @RequirePermissions('bots.manage')
+  @UseGuards(CsrfGuard)
+  updateContact(
+    @Body(new ZodValidationPipe(contactSchema)) input: ContactInput,
+    @CurrentAdmin() actor: AuthenticatedAdmin,
+    @Req() request: Request,
+  ) {
+    return this.announcements.updateContact(input, actor, metadata(request));
   }
 
   @Post('profile-photo')

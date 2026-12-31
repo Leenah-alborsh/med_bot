@@ -74,8 +74,10 @@ export function navigationKeyboard(options: MenuOption[], includeBack = true) {
   return keyboard.resized().persistent();
 }
 
-export const stageKeyboard = () =>
-  navigationKeyboard(
+export const stageKeyboard = (contactText?: string) => {
+  const keyboard = navigationKeyboard(
     STAGES.map(({ id, label }) => ({ id: String(id), label })),
     false,
   );
+  return contactText ? keyboard.row().text(contactText) : keyboard;
+};

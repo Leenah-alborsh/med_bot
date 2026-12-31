@@ -19,6 +19,7 @@ describe('bot management permission boundaries', () => {
     ]);
     expect(methodPermissions('settings')).toEqual(['bots.read']);
     expect(methodPermissions('updateWelcome')).toEqual(['bots.manage']);
+    expect(methodPermissions('updateContact')).toEqual(['bots.manage']);
     expect(methodPermissions('updateProfilePhoto')).toEqual(['bots.manage']);
   });
 });
