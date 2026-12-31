@@ -335,6 +335,18 @@ export const en: Record<string, string> = {
   'عدم تحديد سنة يعني الإرسال لجميع مستخدمي البوت.':
     'If no year is selected, the announcement goes to all bot users.',
   'إرفاق صورة الترحيب': 'Attach the welcome photo',
+  'صورة الإعلان (اختياري)': 'Announcement photo (optional)',
+  'معاينة صورة الإعلان': 'Announcement photo preview',
+  'إزالة الصورة': 'Remove photo',
+  'مع صورة': 'With photo',
+  'سيتم إرسال الإعلان مع الصورة إلى {0}. هل تريد المتابعة؟':
+    'The announcement and its photo will be sent to {0}. Do you want to continue?',
+  'يجب أن تكون صورة الإعلان بصيغة JPG أو PNG أو WEBP.':
+    'The announcement photo must be a JPG, PNG or WEBP image.',
+  'تعذر فتح الصورة. جرّب صورة أخرى.': 'The photo could not be opened. Try another one.',
+  'حجم الصورة كبير جدًا. اختر صورة أصغر.': 'The photo is too large. Choose a smaller one.',
+  'تعذر رفع صورة الإعلان إلى Telegram، ولم يُرسل الإعلان. جرّب صورة أخرى.':
+    'The photo could not be uploaded to Telegram, so the announcement was not sent. Try another photo.',
   'إرسال الإعلان': 'Send announcement',
   الإعلان: 'Announcement',
   الاستهداف: 'Audience',

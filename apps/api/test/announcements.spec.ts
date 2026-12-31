@@ -53,6 +53,7 @@ describe('announcements', () => {
         ],
         useWelcomePhoto: false,
       },
+      undefined,
       actor,
       {},
     );

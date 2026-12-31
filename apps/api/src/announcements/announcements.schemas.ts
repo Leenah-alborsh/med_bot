@@ -8,8 +8,17 @@ export const welcomeSchema = z.object({
 });
 export const announcementSchema = z.object({
   message: z.string().trim().min(1).max(1024),
-  yearIds: z.array(z.string().uuid()).max(6).default([]),
-  useWelcomePhoto: z.boolean().default(false),
+  // An announcement with a photo arrives as form data, where one chosen year is a
+  // plain string and a checkbox is 'on' or 'true'.
+  yearIds: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? [value] : value),
+      z.array(z.string().uuid()).max(6).optional(),
+    )
+    .transform((value) => value ?? []),
+  useWelcomePhoto: z
+    .preprocess((value) => value === true || value === 'true' || value === 'on', z.boolean())
+    .default(false),
 });
 export type WelcomeInput = z.infer<typeof welcomeSchema>;
 export type AnnouncementInput = z.infer<typeof announcementSchema>;

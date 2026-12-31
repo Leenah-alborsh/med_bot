@@ -1,7 +1,8 @@
 'use client';
-import { Camera, ImagePlus, Megaphone, Save, Send } from 'lucide-react';
+import { Camera, ImageIcon, ImagePlus, Megaphone, Save, Send, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ANNOUNCEMENT_PHOTO_TYPES, preparePhoto } from '../lib/announcement-photo';
 import { clientApi } from '../lib/client-api';
 import { useT } from './language-provider';
 
@@ -12,6 +13,7 @@ type Data = {
   recent: Array<{
     id: string;
     message: string;
+    hasPhoto?: boolean;
     targetYearIds: string[];
     status: string;
     recipientCount: number;
@@ -39,6 +41,16 @@ export function BotManagement({
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photoPreview) return;
+    return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+  function clearPhoto() {
+    if (photoInput.current) photoInput.current.value = '';
+    setPhotoPreview(null);
+  }
   async function updateProfilePhoto(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -79,17 +91,27 @@ export function BotManagement({
     const target = yearIds.length
       ? t('طلاب {0} سنة محددة', [yearIds.length])
       : t('جميع مستخدمي البوت');
-    if (!confirm(t('سيتم إرسال الإعلان إلى {0}. هل تريد المتابعة؟', [target]))) return;
+    const photo = photoInput.current?.files?.[0];
+    const question = photo
+      ? t('سيتم إرسال الإعلان مع الصورة إلى {0}. هل تريد المتابعة؟', [target])
+      : t('سيتم إرسال الإعلان إلى {0}. هل تريد المتابعة؟', [target]);
+    if (!confirm(question)) return;
     setBusy(true);
     try {
-      await clientApi('announcements', {
-        method: 'POST',
-        body: JSON.stringify({
+      let body: BodyInit;
+      if (photo) {
+        data.set('photo', await preparePhoto(photo));
+        data.delete('useWelcomePhoto');
+        body = data;
+      } else {
+        body = JSON.stringify({
           message: data.get('message'),
           yearIds,
           useWelcomePhoto: data.get('useWelcomePhoto') === 'on',
-        }),
-      });
+        });
+      }
+      await clientApi('announcements', { method: 'POST', body });
+      clearPhoto();
       setMessage(t('تمت إضافة الإعلان إلى طابور الإرسال.'));
       form.reset();
       router.refresh();
@@ -175,6 +197,34 @@ export function BotManagement({
               {t('نص الإعلان')}
               <textarea name="message" rows={7} maxLength={1024} required />
             </label>
+            <label>
+              {t('صورة الإعلان (اختياري)')}
+              <input
+                ref={photoInput}
+                name="photo"
+                type="file"
+                accept={ANNOUNCEMENT_PHOTO_TYPES.join(',')}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  setPhotoPreview(file ? URL.createObjectURL(file) : null);
+                }}
+              />
+            </label>
+            {photoPreview && (
+              <div className="photo-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local preview, nothing to optimize */}
+                <img src={photoPreview} alt={t('معاينة صورة الإعلان')} />
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label={t('إزالة الصورة')}
+                  title={t('إزالة الصورة')}
+                  onClick={clearPhoto}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            )}
             <fieldset>
               <legend>{t('الطلاب المستهدفون')}</legend>
               <p className="muted">{t('عدم تحديد سنة يعني الإرسال لجميع مستخدمي البوت.')}</p>
@@ -187,7 +237,7 @@ export function BotManagement({
                 ))}
               </div>
             </fieldset>
-            {initial.hasWelcomePhoto && (
+            {initial.hasWelcomePhoto && !photoPreview && (
               <label className="checkbox-line">
                 <input name="useWelcomePhoto" type="checkbox" /> {t('إرفاق صورة الترحيب')}
               </label>
@@ -212,7 +262,16 @@ export function BotManagement({
           <tbody>
             {initial.recent.map((item) => (
               <tr key={item.id}>
-                <td>{item.message.slice(0, 100)}</td>
+                <td>
+                  {item.hasPhoto && (
+                    <ImageIcon
+                      className="announcement-photo-mark"
+                      size={16}
+                      aria-label={t('مع صورة')}
+                    />
+                  )}
+                  {item.message.slice(0, 100)}
+                </td>
                 <td>
                   {item.targetYearIds.length
                     ? t('{0} سنة', [item.targetYearIds.length])

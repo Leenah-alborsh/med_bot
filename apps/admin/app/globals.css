@@ -2033,3 +2033,40 @@ tbody tr {
 [dir='ltr'] .navigation-drawer nav a[aria-current='page'] {
   box-shadow: inset 3px 0 0 #147d72;
 }
+
+/* Announcement photo */
+.photo-preview {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.photo-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.photo-preview .icon-button {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  background: #fff;
+}
+.announcement-photo-mark {
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  color: var(--accent-strong);
+}
+.form .checkbox-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form .checkbox-line input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex: 0 0 18px;
+  margin: 0;
+}

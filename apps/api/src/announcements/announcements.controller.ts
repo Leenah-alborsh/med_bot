@@ -87,11 +87,25 @@ export class AnnouncementsController {
 
   @Post()
   @UseGuards(CsrfGuard)
+  @UseInterceptors(
+    FileInterceptor('photo', {
+      storage: memoryStorage(),
+      limits: { fileSize: 10_000_000, files: 1 },
+      fileFilter: (_request, file, callback) =>
+        ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)
+          ? callback(null, true)
+          : callback(
+              new BadRequestException('يجب أن تكون صورة الإعلان بصيغة JPG أو PNG أو WEBP.'),
+              false,
+            ),
+    }),
+  )
   create(
     @Body(new ZodValidationPipe(announcementSchema)) input: AnnouncementInput,
+    @UploadedFile() photo: Express.Multer.File | undefined,
     @CurrentAdmin() actor: AuthenticatedAdmin,
     @Req() request: Request,
   ) {
-    return this.announcements.create(input, actor, metadata(request));
+    return this.announcements.create(input, photo, actor, metadata(request));
   }
 }

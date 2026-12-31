@@ -15,6 +15,7 @@ type Data = {
   recent: Array<{
     id: string;
     message: string;
+    hasPhoto?: boolean;
     targetYearIds: string[];
     status: string;
     recipientCount: number;

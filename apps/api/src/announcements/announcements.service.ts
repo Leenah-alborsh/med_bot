@@ -34,6 +34,7 @@ export class AnnouncementsService implements OnModuleInit {
       select: {
         id: true,
         message: true,
+        photoFileId: true,
         targetYearIds: true,
         status: true,
         recipientCount: true,
@@ -48,7 +49,10 @@ export class AnnouncementsService implements OnModuleInit {
       welcomeMessage: bot.welcomeMessage ?? 'أهلًا بك في Medical Students Hub.',
       hasWelcomePhoto: Boolean(bot.welcomePhotoFileId),
       years,
-      recent,
+      recent: recent.map(({ photoFileId, ...item }) => ({
+        ...item,
+        hasPhoto: Boolean(photoFileId),
+      })),
     };
   }
 
@@ -114,7 +118,12 @@ export class AnnouncementsService implements OnModuleInit {
     return { updated: true };
   }
 
-  async create(input: AnnouncementInput, actor: AuthenticatedAdmin, metadata: RequestMetadata) {
+  async create(
+    input: AnnouncementInput,
+    photo: Express.Multer.File | undefined,
+    actor: AuthenticatedAdmin,
+    metadata: RequestMetadata,
+  ) {
     const bot = await this.mainBot();
     const uniqueYears = [...new Set(input.yearIds)];
     if (uniqueYears.length) {
@@ -124,13 +133,18 @@ export class AnnouncementsService implements OnModuleInit {
       if (count !== uniqueYears.length)
         throw new BadRequestException('إحدى السنوات المحددة غير متاحة.');
     }
+    const photoFileId = photo
+      ? await this.storeAnnouncementPhoto(photo)
+      : input.useWelcomePhoto
+        ? bot.welcomePhotoFileId
+        : null;
     const announcement = await this.prisma.announcement.create({
       data: {
         botId: bot.id,
         createdById: actor.id,
         message: input.message,
         targetYearIds: uniqueYears,
-        photoFileId: input.useWelcomePhoto ? bot.welcomePhotoFileId : null,
+        photoFileId,
       },
     });
     await this.audit.record({
@@ -214,6 +228,20 @@ export class AnnouncementsService implements OnModuleInit {
         });
     } finally {
       this.processing = false;
+    }
+  }
+
+  /** Uploads once; every student then receives the same stored Telegram photo. */
+  private async storeAnnouncementPhoto(photo: Express.Multer.File) {
+    try {
+      return await this.telegram.storePhoto(photo, 'صورة إعلان');
+    } catch (error) {
+      this.logger.error(
+        `Announcement photo upload failed: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+      throw new BadRequestException(
+        'تعذر رفع صورة الإعلان إلى Telegram، ولم يُرسل الإعلان. جرّب صورة أخرى.',
+      );
     }
   }
 

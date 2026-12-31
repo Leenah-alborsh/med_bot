@@ -54,7 +54,7 @@ export class TelegramWebhookService implements OnModuleInit {
     this.logger.log('Telegram webhook registered');
   }
 
-  async storePhoto(file: Express.Multer.File) {
+  async storePhoto(file: Express.Multer.File, caption = 'صورة ترحيب البوت') {
     if (!this.bot) throw new ServiceUnavailableException('Telegram webhook is disabled');
     const channelId = this.config.get('TELEGRAM_FILE_CHANNEL_ID', { infer: true });
     if (!channelId)
@@ -62,7 +62,7 @@ export class TelegramWebhookService implements OnModuleInit {
     const message = await this.bot.api.sendPhoto(
       channelId,
       new InputFile(file.buffer, file.originalname),
-      { caption: 'صورة ترحيب البوت' },
+      { caption },
     );
     const photo = message.photo?.at(-1);
     if (!photo) throw new ServiceUnavailableException('Telegram did not return a photo reference');
