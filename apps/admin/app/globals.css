@@ -1406,12 +1406,11 @@ code {
   min-width: 0;
 }
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  color: #147d72;
-  background: #e4f4ee;
-  border-radius: 8px;
+  width: 46px;
+  height: 52px;
+  flex: 0 0 46px;
+  background: none;
+  border-radius: 0;
 }
 .brand-copy {
   display: grid;
@@ -1419,7 +1418,9 @@ code {
   gap: 3px;
 }
 .brand-copy strong {
-  font-size: 13px;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #0f5c55;
   direction: ltr;
   white-space: nowrap;
 }
@@ -1616,7 +1617,7 @@ code {
   gap: 8px;
 }
 .drawer-heading .brand-copy strong {
-  font-size: 12px;
+  font-size: 18px;
 }
 .drawer-heading > button {
   flex-shrink: 0;

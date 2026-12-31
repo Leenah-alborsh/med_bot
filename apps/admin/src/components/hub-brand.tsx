@@ -1,7 +1,7 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { BookHeart } from 'lucide-react';
 import { SITE_NAME } from '../lib/i18n';
 import { useT } from './language-provider';
 
@@ -10,11 +10,11 @@ export function HubBrand() {
   return (
     <Link className="brand" href="/dashboard" aria-label={`${t(SITE_NAME)} - ${t('الرئيسية')}`}>
       <span className="brand-mark">
-        <BookHeart size={27} strokeWidth={1.8} />
+        <Image src="/maeen-logo.svg" alt="" width={46} height={52} unoptimized priority />
       </span>
       <span className="brand-copy">
         <strong>{t(SITE_NAME)}</strong>
-        <small>{t('بوابة المحتوى التعليمي')}</small>
+        <small>{t('مكتبة طلاب الطب')}</small>
       </span>
     </Link>
   );

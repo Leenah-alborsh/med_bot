@@ -480,7 +480,7 @@ export const en: Record<string, string> = {
   'مخطط أعمدة': 'Bar chart',
   'مخطط دائري': 'Donut chart',
   'لا توجد بيانات بعد': 'No data yet',
-  'بوابة المحتوى التعليمي': 'Medical learning library',
+  'مكتبة طلاب الطب': 'The medical students’ library',
   'تسجيل الخروج': 'Sign out',
   مفتوح: 'Open',
   'تمت مراجعته': 'Reviewed',
