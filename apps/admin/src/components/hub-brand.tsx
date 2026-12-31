@@ -8,12 +8,12 @@ import { useT } from './language-provider';
 export function HubBrand() {
   const t = useT();
   return (
-    <Link className="brand" href="/dashboard" aria-label={`${SITE_NAME} - ${t('الرئيسية')}`}>
+    <Link className="brand" href="/dashboard" aria-label={`${t(SITE_NAME)} - ${t('الرئيسية')}`}>
       <span className="brand-mark">
         <BookHeart size={27} strokeWidth={1.8} />
       </span>
       <span className="brand-copy">
-        <strong>{SITE_NAME}</strong>
+        <strong>{t(SITE_NAME)}</strong>
         <small>{t('بوابة المحتوى التعليمي')}</small>
       </span>
     </Link>

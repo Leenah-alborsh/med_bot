@@ -7,7 +7,7 @@ import './globals.css';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: `${SITE_NAME} - ${t('لوحة الإدارة')}`,
+    title: `${t(SITE_NAME)} - ${t('لوحة الإدارة')}`,
     description: t('لوحة إدارة مكتبة مَعين لطلاب الطب'),
   };
 }

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SITE_NAME } from '../src/lib/i18n';
+import { SITE_NAME, translate } from '../src/lib/i18n';
 
 const adminRoot = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const sourceFiles = (directory: string): string[] =>
@@ -33,7 +33,8 @@ describe('Arabic admin localization', () => {
       'utf8',
     );
 
-    expect(SITE_NAME).toBe("Ma'een");
+    expect(translate('ar', SITE_NAME)).toBe('مَعين');
+    expect(translate('en', SITE_NAME)).toBe("Ma'een");
     expect(layout).toContain('المشرفون');
     expect(catalog).toContain('الاسم بالإنجليزية');
     expect(content).toContain('حفظ كمسودة');

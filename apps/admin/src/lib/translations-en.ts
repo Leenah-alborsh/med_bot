@@ -1,5 +1,6 @@
 /** English interface text, keyed by the Arabic text used in the source. */
 export const en: Record<string, string> = {
+  مَعين: "Ma'een",
   'إدارة المشرف': 'Manage admin',
   نشط: 'Active',
   'بانتظار إعداد كلمة المرور': 'Waiting for password setup',

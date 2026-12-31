@@ -1,6 +1,6 @@
 import { en } from './translations-en';
 
-export const SITE_NAME = "Ma'een";
+export const SITE_NAME = 'مَعين';
 export const LANGUAGE_COOKIE = 'maeen_lang';
 export type Lang = 'ar' | 'en';
 type Params = ReadonlyArray<string | number>;
